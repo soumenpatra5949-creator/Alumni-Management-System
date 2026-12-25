@@ -1,0 +1,237 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Login — NBU Alumni{% endblock %}
+
+{% block content %}
+<style>
+  .auth-wrapper {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-card {
+    border: none;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(26, 43, 109, 0.12);
+  }
+  .auth-side {
+    background: linear-gradient(160deg, #1a2b6d 0%, #2c4494 100%);
+    color: #fff;
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .auth-side h3 {
+    font-family: 'Georgia', serif;
+    font-weight: 600;
+  }
+  .auth-side .badge-nbu {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+  }
+  .auth-form {
+    padding: 2.5rem 2rem;
+    background: #fff;
+  }
+  .auth-form .form-control {
+    border-radius: 0.6rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid #d7dce8;
+    background: #f8f9fc;
+  }
+  .auth-form .form-control:focus {
+    border-color: #1a2b6d;
+    box-shadow: 0 0 0 0.2rem rgba(26, 43, 109, 0.15);
+    background: #fff;
+  }
+  .btn-nbu {
+    background: #1a2b6d;
+    border: none;
+    border-radius: 0.6rem;
+    padding: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .btn-nbu:hover {
+    background: #2c4494;
+    transform: translateY(-1px);
+  }
+  .btn-google {
+    border: 1px solid #d7dce8;
+    border-radius: 0.6rem;
+    padding: 0.75rem;
+    font-weight: 500;
+    background: #fff;
+    transition: all 0.2s ease;
+  }
+  .btn-google:hover {
+    background: #f8f9fc;
+    border-color: #b8c0d6;
+  }
+  .divider-text {
+    position: relative;
+    text-align: center;
+    margin: 1.25rem 0;
+  }
+  .divider-text::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e5e9f2;
+  }
+  .divider-text span {
+    position: relative;
+    background: #fff;
+    padding: 0 0.75rem;
+    color: #8a94a6;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+</style>
+
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+        <div class="card auth-card">
+          <div class="row g-0">
+            <!-- Left Branding Panel -->
+            <div class="col-md-5 auth-side d-none d-md-flex">
+              <span class="badge badge-nbu rounded-pill align-self-start mb-3 px-3 py-2">
+                <i class="bi bi-shield-check me-1"></i> Official Alumni Portal
+              </span>
+              <h3 class="mb-3">Welcome Back to NBU</h3>
+              <p class="small mb-4" style="opacity:0.85;">
+                Sign in to reconnect with fellow graduates, update your professional profile, and stay connected with the University of North Bengal community.
+              </p>
+              <div class="d-flex align-items-center gap-2 small" style="opacity:0.75;">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>University of North Bengal</span>
+              </div>
+            </div>
+
+            <!-- Right Login Form -->
+            <div class="col-md-7 auth-form">
+              <div class="text-center text-md-start mb-4">
+                <h4 class="fw-bold mb-1">Sign In</h4>
+                <p class="text-muted small mb-0">Use your registered email or Google account</p>
+              </div>
+
+              {% if form.errors %}
+                <div class="alert alert-danger py-2 small">
+                  <i class="bi bi-exclamation-circle me-1"></i>
+                  Invalid email or password. Please try again.
+                </div>
+              {% endif %}
+
+              <form method="post" action="{% url 'account_login' %}">
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small">Email Address</label>
+                  <div class="input-group">
+                    <span class="input-group-text bg-white border-end-0" style="border-radius: 0.6rem 0 0 0.6rem;">
+                      <i class="bi bi-envelope text-muted"></i>
+                    </span>
+                    <input
+                      type="email"
+                      name="login"
+                      class="form-control border-start-0"
+                      placeholder="you@example.com"
+                      required
+                      autofocus
+                      style="border-radius: 0 0.6rem 0.6rem 0;"
+                    >
+                  </div>
+                </div>
+
+                <div class="mb-3">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <label class="form-label fw-semibold small mb-0">Password</label>
+                    <a href="{% url 'account_reset_password' %}" class="small text-decoration-none">Forgot password?</a>
+                  </div>
+                  <div class="input-group mt-1">
+                    <span class="input-group-text bg-white border-end-0" style="border-radius: 0.6rem 0 0 0.6rem;">
+                      <i class="bi bi-lock text-muted"></i>
+                    </span>
+                    <input
+                      type="password"
+                      name="password"
+                      id="loginPassword"
+                      class="form-control border-start-0 border-end-0"
+                      placeholder="••••••••"
+                      required
+                    >
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary border-start-0"
+                      onclick="togglePassword('loginPassword', this)"
+                      style="border-radius: 0 0.6rem 0.6rem 0;"
+                      tabindex="-1"
+                    >
+                      <i class="bi bi-eye"></i>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="remember" id="rememberMe">
+                    <label class="form-check-label small" for="rememberMe">Remember me</label>
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-nbu text-white w-100 mb-3">
+                  <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+                </button>
+              </form>
+
+              <div class="divider-text">
+                <span>or continue with</span>
+              </div>
+
+              <a href="{% provider_login_url 'google' %}" class="btn btn-google w-100 d-flex align-items-center justify-content-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 48 48">
+                  <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/>
+                  <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/>
+                  <path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1.0 16.2 0 19.9 0 24s1 7.8 2.6 10.8l7.8-6.1z"/>
+                  <path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.8 2.2-7.7 2.2-6.3 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
+                </svg>
+                Continue with Google
+              </a>
+
+              <p class="text-center text-muted mt-4 mb-0 small">
+                Don't have an account?
+                <a href="{% url 'register' %}" class="fw-semibold text-decoration-none">Create one</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function togglePassword(id, btn) {
+    const input = document.getElementById(id);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.replace('bi-eye', 'bi-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.replace('bi-eye-slash', 'bi-eye');
+    }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+{% block title %}Register — NBU Alumni{% endblock %}
+
+{% block content %}
+<style>
+  .auth-wrapper {
+    min-height: 70vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .auth-card {
+    border: none;
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(26, 43, 109, 0.12);
+  }
+  .auth-side {
+    background: linear-gradient(160deg, #1a2b6d 0%, #2c4494 100%);
+    color: #fff;
+    padding: 2.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .auth-side h3 {
+    font-family: 'Georgia', serif;
+    font-weight: 600;
+  }
+  .auth-side ul {
+    list-style: none;
+    padding-left: 0;
+    font-size: 0.88rem;
+  }
+  .auth-side ul li {
+    margin-bottom: 0.65rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    opacity: 0.9;
+  }
+  .auth-form {
+    padding: 2.5rem 2rem;
+    background: #fff;
+  }
+  .auth-form .form-control {
+    border-radius: 0.6rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid #d7dce8;
+    background: #f8f9fc;
+  }
+  .auth-form .form-control:focus {
+    border-color: #1a2b6d;
+    box-shadow: 0 0 0 0.2rem rgba(26, 43, 109, 0.15);
+    background: #fff;
+  }
+  .btn-nbu {
+    background: #1a2b6d;
+    border: none;
+    border-radius: 0.6rem;
+    padding: 0.75rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+  }
+  .btn-nbu:hover {
+    background: #2c4494;
+    transform: translateY(-1px);
+  }
+  .btn-google {
+    border: 1px solid #d7dce8;
+    border-radius: 0.6rem;
+    padding: 0.75rem;
+    font-weight: 500;
+    background: #fff;
+    transition: all 0.2s ease;
+  }
+  .btn-google:hover {
+    background: #f8f9fc;
+    border-color: #b8c0d6;
+  }
+  .divider-text {
+    position: relative;
+    text-align: center;
+    margin: 1.25rem 0;
+  }
+  .divider-text::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e5e9f2;
+  }
+  .divider-text span {
+    position: relative;
+    background: #fff;
+    padding: 0 0.75rem;
+    color: #8a94a6;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+</style>
+
+<div class="auth-wrapper">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-9">
+        <div class="card auth-card">
+          <div class="row g-0">
+            <!-- Left Benefits Panel -->
+            <div class="col-md-5 auth-side d-none d-md-flex">
+              <h3 class="mb-3">Join the NBU Alumni Network</h3>
+              <p class="small mb-4" style="opacity:0.85;">
+                Create your alumni account to stay connected with the University of North Bengal and fellow graduates worldwide.
+              </p>
+              <ul>
+                <li><i class="bi bi-check-circle-fill mt-1"></i><span>Search and connect with fellow alumni</span></li>
+                <li><i class="bi bi-check-circle-fill mt-1"></i><span>Update your current occupation & salary details</span></li>
+                <li><i class="bi bi-check-circle-fill mt-1"></i><span>Record qualifications like NET, SET, GATE & more</span></li>
+                <li><i class="bi bi-check-circle-fill mt-1"></i><span>Receive university event & news updates</span></li>
+              </ul>
+              <div class="d-flex align-items-center gap-2 small mt-3" style="opacity:0.75;">
+                <i class="bi bi-mortarboard-fill"></i>
+                <span>Accredited by NAAC</span>
+              </div>
+            </div>
+
+            <!-- Right Registration Form -->
+            <div class="col-md-7 auth-form">
+              <div class="text-center text-md-start mb-4">
+                <h4 class="fw-bold mb-1">Create Alumni Account</h4>
+                <p class="text-muted small mb-0">Quick sign-up using Google or your email</p>
+              </div>
+
+              <!-- Google Sign-Up Button -->
+              <a href="{% provider_login_url 'google' %}" class="btn btn-google w-100 d-flex align-items-center justify-content-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 48 48">
+                  <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.7 9.5 24 9.5z"/>
+                  <path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/>
+                  <path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C1.0 16.2 0 19.9 0 24s1 7.8 2.6 10.8l7.8-6.1z"/>
+                  <path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2.1 1.4-4.8 2.2-7.7 2.2-6.3 0-11.7-3.7-13.6-8.9l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/>
+                </svg>
+                Sign up with Google
+              </a>
+
+              <div class="divider-text">
+                <span>or register with email</span>
+              </div>
+
+              <form method="post" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                  <div class="alert alert-danger py-2 small">{{ form.non_field_errors|striptags }}</div>
+                {% endif %}
+
+                {% for field in form %}
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold small">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}
+                      <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                    {% endif %}
+                    {% if field.help_text %}
+                      <div class="form-text small">{{ field.help_text|safe }}</div>
+                    {% endif %}
+                  </div>
+                {% endfor %}
+
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="termsCheck" required>
+                  <label class="form-check-label small" for="termsCheck">
+                    I agree to the <a href="#" class="text-decoration-none">Terms of Use</a> and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                  </label>
+                </div>
+
+                <button type="submit" class="btn btn-nbu text-white w-100">
+                  <i class="bi bi-person-check me-1"></i> Create Account
+                </button>
+              </form>
+
+              <p class="text-center text-muted mt-4 mb-0 small">
+                Already have an account?
+                <a href="{% url 'account_login' %}" class="fw-semibold text-decoration-none">Sign in</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
