@@ -211,3 +211,6 @@ SOCIALACCOUNT_PROVIDERS = {
 # config/settings.py
 
 SOCIALACCOUNT_LOGIN_ON_GET = True
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

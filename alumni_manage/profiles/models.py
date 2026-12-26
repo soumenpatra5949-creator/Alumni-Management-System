@@ -1,16 +1,19 @@
 from django.db import models
 from django.conf import settings
 
+
 class AlumniProfile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
+    profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
     full_name = models.CharField(max_length=200)
-    department = models.CharField(max_length=100)  # Department
-    graduation_year = models.IntegerField()
-    phone = models.CharField(max_length=20, blank=True)
+    department = models.CharField(max_length=100)
+    postgraduation_year = models.IntegerField(verbose_name='Postgraduation Year')
+    mobile_number = models.CharField(max_length=15, blank=True, verbose_name='Mobile Number')
     present_address = models.TextField(blank=True)
 
     def __str__(self):
         return self.full_name
+
 
 class EmploymentDetail(models.Model):
     profile = models.ForeignKey(AlumniProfile, on_delete=models.CASCADE, related_name='employments')
@@ -23,6 +26,7 @@ class EmploymentDetail(models.Model):
     class Meta:
         ordering = ['-is_current', '-start_date']
 
+
 class Qualification(models.Model):
     QUAL_TYPE_CHOICES = [
         ('highest', 'Highest Qualification'),
@@ -33,7 +37,7 @@ class Qualification(models.Model):
     ]
     profile = models.ForeignKey(AlumniProfile, on_delete=models.CASCADE, related_name='qualifications')
     qual_type = models.CharField(max_length=20, choices=QUAL_TYPE_CHOICES)
-    name = models.CharField(max_length=200)  # e.g., "M.Sc. in Physics" or "NET (Assistant Professor)"
+    name = models.CharField(max_length=200)
     year = models.IntegerField()
     institution = models.CharField(max_length=300, blank=True)
 

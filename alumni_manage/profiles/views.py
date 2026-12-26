@@ -9,7 +9,15 @@ from .models import AlumniProfile, EmploymentDetail, Qualification
 class AlumniProfileForm(forms.ModelForm):
     class Meta:
         model = AlumniProfile
-        fields = ('full_name', 'department', 'graduation_year', 'phone', 'present_address')
+        fields = (
+            'profile_picture',
+            'full_name',
+            'department',
+            'postgraduation_year',
+            'mobile_number',
+            'present_address',
+        )
+
 
 @login_required
 def edit_profile(request):
@@ -19,7 +27,7 @@ def edit_profile(request):
             user=request.user,
             full_name=request.user.get_full_name() or request.user.username,
             department='Not specified',
-            graduation_year=timezone.now().year,
+            postgraduation_year=timezone.now().year,
         )
         profile.save()
 
@@ -35,7 +43,7 @@ def edit_profile(request):
     )
 
     if request.method == 'POST':
-        profile_form = AlumniProfileForm(request.POST, instance=profile)
+        profile_form = AlumniProfileForm(request.POST, request.FILES, instance=profile)
         employment_formset = EmploymentFormSet(request.POST, instance=profile)
         qualification_formset = QualificationFormSet(request.POST, instance=profile)
         if (
@@ -54,6 +62,7 @@ def edit_profile(request):
 
     return render(request, 'profiles/edit.html', {
         'profile': profile_form,
+        'profile_obj': profile,
         'employment_formset': employment_formset,
         'qualification_formset': qualification_formset,
     })
