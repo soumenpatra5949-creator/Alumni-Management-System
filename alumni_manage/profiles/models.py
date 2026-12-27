@@ -17,48 +17,13 @@ class AlumniProfile(models.Model):
         ('CDOE', 'Distance Education (CDOE)'),
     ]
 
-    STATUS_CHOICES = [
-        ('Employed', 'Employed'),
-        ('Self-employed', 'Self-employed / Freelancer'),
-        ('Business Owner', 'Business Owner / Entrepreneur'),
-        ('Government Employee', 'Government Employee'),
-        ('Higher Studies', 'Pursuing Higher Studies'),
-        ('Student', 'Student'),
-        ('Seeking Opportunities', 'Seeking Opportunities'),
-        ('Not Working', 'Not Currently Working'),
-    ]
-
-    EXPERIENCE_CHOICES = [
-        ('Fresher', 'Fresher'),
-        ('0-1 Year', '0–1 Year'),
-        ('1-3 Years', '1–3 Years'),
-        ('3-5 Years', '3–5 Years'),
-        ('5-10 Years', '5–10 Years'),
-        ('10+ Years', '10+ Years'),
-    ]
-
-    EMPLOYMENT_TYPE_CHOICES = [
-        ('Full-time', 'Full-time'),
-        ('Part-time', 'Part-time'),
-        ('Internship', 'Internship'),
-        ('Contract', 'Contract'),
-        ('Freelance', 'Freelance'),
-        ('Self-employed', 'Self-employed'),
-    ]
-
-    INDUSTRY_CHOICES = [
-        ('IT / Software Development', 'IT / Software Development'),
-        ('Education', 'Education'),
-        ('Banking and Finance', 'Banking and Finance'),
-        ('Healthcare', 'Healthcare'),
-        ('Government', 'Government'),
-        ('Agriculture', 'Agriculture'),
-        ('Research', 'Research'),
-        ('Business and Management', 'Business and Management'),
-        ('Media and Communication', 'Media and Communication'),
-        ('Manufacturing', 'Manufacturing'),
-        ('Telecommunication', 'Telecommunication'),
-        ('Tourism and Hospitality', 'Tourism and Hospitality'),
+    EXAM_CHOICES = [
+        ('NET', 'NET'),
+        ('SET', 'SET'),
+        ('GATE', 'GATE'),
+        ('WBCS', 'WBCS'),
+        ('UPSC', 'UPSC'),
+        ('None', 'None'),
         ('Other', 'Other'),
     ]
 
@@ -100,6 +65,49 @@ class AlumniProfile(models.Model):
         ('Other', 'Other'),
     ]
 
+    DEPARTMENT_CATEGORY_MAP = {
+        # Computing / IT
+        'Department of Computer Science and Technology': 'Computing',
+        'Department of Bioinformatics': 'Computing',
+        # Science
+        'Department of Bio-Technology': 'Science',
+        'Department of Botany': 'Science',
+        'Department of Chemistry': 'Science',
+        'Department of Food Technology': 'Science',
+        'Department of Geography and Applied Geography': 'Science',
+        'Department of Geology': 'Science',
+        'Department of Mathematics': 'Science',
+        'Department of Microbiology': 'Science',
+        'Department of Pharmaceutical Technology': 'Science',
+        'Department of Physics': 'Science',
+        'Department of Tea Science': 'Science',
+        'Department of Zoology': 'Science',
+        # Humanities / Arts
+        'Department of Bengali': 'Humanities',
+        'Department of Education': 'Humanities',
+        'Department of English': 'Humanities',
+        'Department of Hindi': 'Humanities',
+        'Department of History': 'Humanities',
+        'Department of Law': 'Humanities',
+        'Department of Library and Information Science': 'Humanities',
+        'Department of Mass Communication': 'Humanities',
+        'Department of Nepali': 'Humanities',
+        'Department of Philosophy': 'Humanities',
+        'Department of Political Science': 'Humanities',
+        'Department of Sanskrit': 'Humanities',
+        'Department of Sociology': 'Humanities',
+        "Department of Women's Studies": 'Humanities',
+        'Centre for Himalayan Studies': 'Humanities',
+        # Commerce / Management
+        'Department of Commerce': 'Commerce',
+        'Department of Management': 'Commerce',
+        'Department of Economics': 'Commerce',
+        # Rural Development / Social Science
+        'Department of Rural Development': 'Rural Development',
+        'Department of Anthropology': 'Rural Development',
+        'Other': 'Other',
+    }
+
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='profile')
     profile_picture = models.ImageField(upload_to='profile_pics/', blank=True, null=True)
     full_name = models.CharField(max_length=200)
@@ -124,36 +132,66 @@ class AlumniProfile(models.Model):
         verbose_name='Course / Degree',
     )
     postgraduation_year = models.IntegerField(verbose_name='Postgraduation Year')
-
-    # Professional Details
-    professional_status = models.CharField(
-        max_length=30, choices=STATUS_CHOICES, blank=True, verbose_name='Current Professional Status'
-    )
-    experience = models.CharField(
-        max_length=20, choices=EXPERIENCE_CHOICES, blank=True, verbose_name='Work Experience'
-    )
-    headline = models.CharField(max_length=150, blank=True, verbose_name='Professional Headline')
-
-    # Current Employment (shown when Employed / Self-employed / Business Owner / Government)
-    employment_type = models.CharField(max_length=30, choices=EMPLOYMENT_TYPE_CHOICES, blank=True)
-    industry = models.CharField(max_length=50, choices=INDUSTRY_CHOICES, blank=True)
-    work_location = models.CharField(max_length=150, blank=True)
-    company_website = models.URLField(blank=True)
-
-    # Higher Studies (shown when Student / Higher Studies)
-    current_course = models.CharField(max_length=150, blank=True)
-    current_institution = models.CharField(max_length=200, blank=True)
-    completion_year = models.IntegerField(null=True, blank=True)
-
-    # Career Preferences (shown when Seeking Opportunities)
-    preferred_role = models.CharField(max_length=150, blank=True)
-    preferred_industry = models.CharField(max_length=150, blank=True)
-    preferred_location = models.CharField(max_length=150, blank=True)
-    work_preference = models.CharField(
-        max_length=20,
-        choices=[('On-site', 'On-site'), ('Remote', 'Remote'), ('Hybrid', 'Hybrid'), ('Any', 'Any')],
+    exam_qualified = models.CharField(
+        max_length=50,
+        choices=EXAM_CHOICES,
         blank=True,
+        verbose_name='Other Examination Qualified',
     )
+    other_exam = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name='Other Examination Name',
+    )
+
+    # Employment Information
+    current_occupation = models.CharField(
+        max_length=150, blank=True, verbose_name='Current Occupation'
+    )
+    organization_name = models.CharField(
+        max_length=250, blank=True, verbose_name='Organization Name'
+    )
+    designation = models.CharField(
+        max_length=200, blank=True, verbose_name='Designation'
+    )
+    present_salary = models.DecimalField(
+        max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='Present Salary'
+    )
+    organization_location = models.CharField(
+        max_length=200, blank=True, verbose_name='Organization Location'
+    )
+
+    # --- Department-Specific Optional Fields ---
+
+    # Computing / IT
+    technical_skills = models.TextField(blank=True, verbose_name='Technical Skills')
+    programming_languages = models.TextField(blank=True, verbose_name='Programming Languages')
+    frameworks_technologies = models.TextField(blank=True, verbose_name='Frameworks and Technologies')
+    portfolio_url = models.URLField(blank=True, verbose_name='Personal Portfolio URL')
+    projects_certifications = models.TextField(blank=True, verbose_name='Projects and Certifications')
+
+    # Arts / Humanities
+    subject_expertise = models.TextField(blank=True, verbose_name='Subject Expertise')
+    teaching_experience = models.TextField(blank=True, verbose_name='Teaching Experience')
+
+    # Science (also shares research_interests & publications)
+    research_interests = models.TextField(blank=True, verbose_name='Research Interests')
+    laboratory_skills = models.TextField(blank=True, verbose_name='Laboratory Skills')
+    publications = models.TextField(blank=True, verbose_name='Publications / Research Publications')
+    research_projects = models.TextField(blank=True, verbose_name='Research Projects')
+    research_profile_url = models.URLField(blank=True, verbose_name='Research Profile URL (Google Scholar / ORCID)')
+
+    # Commerce / Management
+    business_skills = models.TextField(blank=True, verbose_name='Business Skills')
+    financial_expertise = models.TextField(blank=True, verbose_name='Financial Expertise')
+    management_experience = models.TextField(blank=True, verbose_name='Management Experience')
+    professional_certifications = models.TextField(blank=True, verbose_name='Professional Certifications')
+
+    # Rural Development / Social Science
+    field_work_experience = models.TextField(blank=True, verbose_name='Field Work Experience')
+    development_projects = models.TextField(blank=True, verbose_name='Development Projects')
+    ngo_experience = models.TextField(blank=True, verbose_name='NGO Experience')
+    community_engagement = models.TextField(blank=True, verbose_name='Community Engagement')
 
     # Additional Details & Links
     about = models.TextField(blank=True, verbose_name='About')
@@ -161,13 +199,16 @@ class AlumniProfile(models.Model):
     achievements = models.TextField(blank=True, verbose_name='Achievements')
     linkedin_url = models.URLField(blank=True, verbose_name='LinkedIn Profile URL')
     github_url = models.URLField(blank=True, verbose_name='GitHub Profile URL')
-    portfolio_url = models.URLField(blank=True, verbose_name='Personal Portfolio URL')
-    profile_visibility = models.CharField(
-        max_length=20,
-        choices=[('Public', 'Public'), ('Alumni Only', 'Alumni Only'), ('Private', 'Private')],
-        default='Alumni Only',
-    )
-    directory_consent = models.BooleanField(default=True)
+    # profile_visibility = models.CharField(
+    #     max_length=20,
+    #     choices=[('Public', 'Public'), ('Alumni Only', 'Alumni Only'), ('Private', 'Private')],
+    #     default='Alumni Only',
+    # )
+    # directory_consent = models.BooleanField(default=True)
+
+    @property
+    def department_category(self):
+        return self.DEPARTMENT_CATEGORY_MAP.get(self.department, 'Other')
 
     def __str__(self):
         return self.full_name
@@ -203,3 +244,34 @@ class Qualification(models.Model):
 
     class Meta:
         ordering = ['-year']
+
+
+class ExaminationQualification(models.Model):
+    EXAM_CHOICES = [
+        ('UGC NET', 'UGC NET'),
+        ('SET', 'SET'),
+        ('GATE', 'GATE'),
+        ('WBCS', 'WBCS'),
+        ('UPSC', 'UPSC'),
+        ('Other', 'Other'),
+    ]
+    STATUS_CHOICES = [
+        ('Qualified', 'Qualified'),
+        ('Appeared', 'Appeared'),
+    ]
+
+    profile = models.ForeignKey(
+        AlumniProfile,
+        on_delete=models.CASCADE,
+        related_name='exam_qualifications',
+    )
+    exam_name = models.CharField(max_length=100, choices=EXAM_CHOICES)
+    subject = models.CharField(max_length=150, blank=True)
+    year = models.IntegerField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Qualified')
+
+    class Meta:
+        ordering = ['-year']
+
+    def __str__(self):
+        return f"{self.exam_name} ({self.year}) - {self.status}"

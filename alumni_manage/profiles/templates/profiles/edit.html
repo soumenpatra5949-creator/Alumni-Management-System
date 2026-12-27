@@ -233,230 +233,330 @@
               <div class="text-danger small mt-1">{{ profile.postgraduation_year.errors|striptags }}</div>
               {% endif %}
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- 4. Professional Details -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-          <h5 class="mb-0 fw-semibold" style="color: #1e3a8a;">4. Professional Details</h5>
-        </div>
-        <div class="card-body">
-
-          <!-- Career Information -->
-          <div class="row g-3 mb-3">
             <div class="col-md-6">
-              <label class="form-label fw-medium mb-1" for="{{ profile.professional_status.id_for_label }}">
-                Current Professional Status
+              <label class="form-label fw-medium mb-1" for="{{ profile.exam_qualified.id_for_label }}">
+                Other Examination (NET, SET, etc.)
               </label>
-              {{ profile.professional_status }}
-              {% if profile.professional_status.errors %}
-              <div class="text-danger small mt-1">{{ profile.professional_status.errors|striptags }}</div>
+              {{ profile.exam_qualified }}
+              {% if profile.exam_qualified.errors %}
+              <div class="text-danger small mt-1">{{ profile.exam_qualified.errors|striptags }}</div>
               {% endif %}
             </div>
 
             <div class="col-md-6">
-              <label class="form-label fw-medium mb-1" for="{{ profile.experience.id_for_label }}">
-                Work Experience
+              <label class="form-label fw-medium mb-1" for="{{ profile.other_exam.id_for_label }}">
+                Other Examination Name
               </label>
-              {{ profile.experience }}
-              {% if profile.experience.errors %}
-              <div class="text-danger small mt-1">{{ profile.experience.errors|striptags }}</div>
+              {{ profile.other_exam }}
+              {% if profile.other_exam.errors %}
+              <div class="text-danger small mt-1">{{ profile.other_exam.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Examination Qualifications -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0 fw-semibold" style="color: #1e3a8a;">Examination Qualifications</h5>
+            <small class="text-muted">Professional and competitive examinations</small>
+          </div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3 py-1">
+            Multiple entries
+          </span>
+        </div>
+        <div class="card-body">
+          {{ exam_formset.management_form }}
+          {% if exam_formset.non_form_errors %}
+          <div class="alert alert-danger">{{ exam_formset.non_form_errors }}</div>
+          {% endif %}
+
+          <div id="exam-form-list">
+            {% for form in exam_formset %}
+            <div class="exam-form-row border rounded p-3 mb-3 bg-light"
+              data-existing="{% if form.instance.pk %}true{% else %}false{% endif %}">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-secondary exam-badge">Exam #{{ forloop.counter }}</span>
+                <button type="button" class="btn btn-outline-danger btn-sm remove-exam-btn">Remove</button>
+              </div>
+              {% if form.non_field_errors %}
+              <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
+              {% endif %}
+              <div class="row g-3">
+                {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+                {% endfor %}
+                {% for field in form.visible_fields %}
+                {% if field.name == 'DELETE' %}
+                <div class="d-none">
+                  {{ field }}
+                </div>
+                {% else %}
+                <div class="col-md-6">
+                  <label class="form-label fw-medium mb-1" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                  </label>
+                  {{ field }}
+                  {% if field.errors %}
+                  <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                  {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Hidden empty template used by JS when clicking "+ Add Examination" -->
+          <div id="empty-exam-form" class="d-none">
+            <div class="exam-form-row border rounded p-3 mb-3 bg-light" data-existing="false">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="badge bg-secondary exam-badge">Exam</span>
+                <button type="button" class="btn btn-outline-danger btn-sm remove-exam-btn">Remove</button>
+              </div>
+              <div class="row g-3">
+                {% for hidden in exam_formset.empty_form.hidden_fields %}
+                {{ hidden }}
+                {% endfor %}
+                {% for field in exam_formset.empty_form.visible_fields %}
+                {% if field.name == 'DELETE' %}
+                <div class="d-none">
+                  {{ field }}
+                </div>
+                {% else %}
+                <div class="col-md-6">
+                  <label class="form-label fw-medium mb-1" for="{{ field.id_for_label }}">
+                    {{ field.label }}
+                  </label>
+                  {{ field }}
+                </div>
+                {% endif %}
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <button type="button" id="add-exam-btn" class="btn btn-outline-primary btn-sm mt-1">
+            + Add Examination
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. Employment Information -->
+      <div class="card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+          <h5 class="mb-0 fw-semibold" style="color: #1e3a8a;">4. Employment Information</h5>
+        </div>
+        <div class="card-body">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.current_occupation.id_for_label }}">
+                Current Occupation
+              </label>
+              {{ profile.current_occupation }}
+              {% if profile.current_occupation.errors %}
+              <div class="text-danger small mt-1">{{ profile.current_occupation.errors|striptags }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.organization_name.id_for_label }}">
+                Organization Name
+              </label>
+              {{ profile.organization_name }}
+              {% if profile.organization_name.errors %}
+              <div class="text-danger small mt-1">{{ profile.organization_name.errors|striptags }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.designation.id_for_label }}">
+                Designation
+              </label>
+              {{ profile.designation }}
+              {% if profile.designation.errors %}
+              <div class="text-danger small mt-1">{{ profile.designation.errors|striptags }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.present_salary.id_for_label }}">
+                Present Salary
+              </label>
+              {{ profile.present_salary }}
+              {% if profile.present_salary.errors %}
+              <div class="text-danger small mt-1">{{ profile.present_salary.errors|striptags }}</div>
               {% endif %}
             </div>
 
             <div class="col-12">
-              <label class="form-label fw-medium mb-1" for="{{ profile.headline.id_for_label }}">
-                Professional Headline
+              <label class="form-label fw-medium mb-1" for="{{ profile.organization_location.id_for_label }}">
+                Organization Location
               </label>
-              {{ profile.headline }}
-              {% if profile.headline.errors %}
-              <div class="text-danger small mt-1">{{ profile.headline.errors|striptags }}</div>
+              {{ profile.organization_location }}
+              {% if profile.organization_location.errors %}
+              <div class="text-danger small mt-1">{{ profile.organization_location.errors|striptags }}</div>
               {% endif %}
             </div>
           </div>
-
-          <!-- Conditional: Current Employment -->
-          <div id="employmentMetaSection" class="border rounded p-3 mb-3 bg-light d-none">
-            <h6 class="fw-semibold mb-3" style="color: #1e3a8a;">Current Employment Details</h6>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.employment_type.id_for_label }}">Employment
-                  Type</label>
-                {{ profile.employment_type }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.industry.id_for_label }}">Industry</label>
-                {{ profile.industry }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.work_location.id_for_label }}">Work
-                  Location</label>
-                {{ profile.work_location }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.company_website.id_for_label }}">Company
-                  Website</label>
-                {{ profile.company_website }}
-              </div>
-            </div>
-          </div>
-
-          <!-- Conditional: Higher Studies / Student -->
-          <div id="studySection" class="border rounded p-3 mb-3 bg-light d-none">
-            <h6 class="fw-semibold mb-3" style="color: #1e3a8a;">Current Education / Higher Studies</h6>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.current_course.id_for_label }}">Current
-                  Course</label>
-                {{ profile.current_course }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1"
-                  for="{{ profile.current_institution.id_for_label }}">Institution Name</label>
-                {{ profile.current_institution }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.completion_year.id_for_label }}">Expected
-                  Completion Year</label>
-                {{ profile.completion_year }}
-              </div>
-            </div>
-          </div>
-
-          <!-- Conditional: Seeking Opportunities -->
-          <div id="jobPrefSection" class="border rounded p-3 mb-3 bg-light d-none">
-            <h6 class="fw-semibold mb-3" style="color: #1e3a8a;">Career Preferences</h6>
-            <div class="row g-3">
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.preferred_role.id_for_label }}">Preferred Job
-                  Role</label>
-                {{ profile.preferred_role }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.preferred_industry.id_for_label }}">Preferred
-                  Industry</label>
-                {{ profile.preferred_industry }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.preferred_location.id_for_label }}">Preferred
-                  Location</label>
-                {{ profile.preferred_location }}
-              </div>
-              <div class="col-md-6">
-                <label class="form-label fw-medium mb-1" for="{{ profile.work_preference.id_for_label }}">Work
-                  Preference</label>
-                {{ profile.work_preference }}
-              </div>
-            </div>
-          </div>
-
-          <!-- Employment History (inlineformset) -->
-          <h6 class="fw-semibold mt-4 mb-2" style="color: #1e3a8a;">Employment History</h6>
-          {{ employment_formset.management_form }}
-          {% if employment_formset.non_form_errors %}
-          <div class="alert alert-danger">{{ employment_formset.non_form_errors }}</div>
-          {% endif %}
-
-          {% for form in employment_formset %}
-          <div class="border rounded p-3 mb-3 bg-light">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge bg-secondary">Employment #{{ forloop.counter }}</span>
-            </div>
-            {% if form.non_field_errors %}
-            <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
-            {% endif %}
-            <div class="row g-3">
-              {% for hidden in form.hidden_fields %}
-              {{ hidden }}
-              {% endfor %}
-              {% for field in form.visible_fields %}
-              {% if field.name == 'DELETE' %}
-              <div class="col-12">
-                <div class="form-check">
-                  {{ field }}
-                  <label class="form-check-label text-danger" for="{{ field.id_for_label }}">
-                    Delete this entry
-                  </label>
-                </div>
-              </div>
-              {% elif field.name == 'description' %}
-              <div class="col-12">
-                <label class="form-label fw-medium" for="{{ field.id_for_label }}">
-                  {{ field.label }}
-                </label>
-                {{ field }}
-                {% if field.errors %}
-                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
-                {% endif %}
-              </div>
-              {% else %}
-              <div class="col-md-6">
-                <label class="form-label fw-medium" for="{{ field.id_for_label }}">
-                  {{ field.label }}
-                </label>
-                {{ field }}
-                {% if field.errors %}
-                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
-                {% endif %}
-              </div>
-              {% endif %}
-              {% endfor %}
-            </div>
-          </div>
-          {% endfor %}
         </div>
       </div>
 
-      <!-- Qualifications Card -->
-      <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white py-3">
-          <h5 class="mb-0 fw-semibold" style="color: #1e3a8a;">Qualifications</h5>
+      <!-- Department-Specific Professional Information (Shown Conditionally) -->
+      <div id="dept-specific-card" class="card shadow-sm mb-4 d-none">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="mb-0 fw-semibold" style="color: #1e3a8a;" id="dept-specific-title">
+              Professional &amp; Domain Details
+            </h5>
+            <small class="text-muted">Optional fields relevant to your department</small>
+          </div>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3 py-1"
+            id="dept-category-badge">
+            Category
+          </span>
         </div>
         <div class="card-body">
-          {{ qualification_formset.management_form }}
-          {% if qualification_formset.non_form_errors %}
-          <div class="alert alert-danger">{{ qualification_formset.non_form_errors }}</div>
-          {% endif %}
 
-          {% for form in qualification_formset %}
-          <div class="border rounded p-3 mb-3 bg-light">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <span class="badge bg-secondary">Qualification #{{ forloop.counter }}</span>
+          <!-- Computing / IT -->
+          <div class="dept-section row g-3 d-none" data-category="Computing">
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.technical_skills.id_for_label }}">Technical
+                Skills</label>
+              {{ profile.technical_skills }}
             </div>
-            {% if form.non_field_errors %}
-            <div class="alert alert-danger py-2">{{ form.non_field_errors }}</div>
-            {% endif %}
-            <div class="row g-3">
-              {% for hidden in form.hidden_fields %}
-              {{ hidden }}
-              {% endfor %}
-              {% for field in form.visible_fields %}
-              {% if field.name == 'DELETE' %}
-              <div class="col-12">
-                <div class="form-check">
-                  {{ field }}
-                  <label class="form-check-label text-danger" for="{{ field.id_for_label }}">
-                    Delete this entry
-                  </label>
-                </div>
-              </div>
-              {% else %}
-              <div class="col-md-6">
-                <label class="form-label fw-medium" for="{{ field.id_for_label }}">
-                  {{ field.label }}
-                </label>
-                {{ field }}
-                {% if field.errors %}
-                <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
-                {% endif %}
-              </div>
-              {% endif %}
-              {% endfor %}
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1"
+                for="{{ profile.programming_languages.id_for_label }}">Programming Languages</label>
+              {{ profile.programming_languages }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1"
+                for="{{ profile.frameworks_technologies.id_for_label }}">Frameworks and Technologies</label>
+              {{ profile.frameworks_technologies }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.portfolio_url.id_for_label }}">Personal Portfolio
+                URL (Optional)</label>
+              {{ profile.portfolio_url }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.projects_certifications.id_for_label }}">Projects
+                and Certifications</label>
+              {{ profile.projects_certifications }}
             </div>
           </div>
-          {% endfor %}
+
+          <!-- Arts / Humanities -->
+          <div class="dept-section row g-3 d-none" data-category="Humanities">
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.subject_expertise.id_for_label }}">Subject
+                Expertise</label>
+              {{ profile.subject_expertise }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.teaching_experience.id_for_label }}">Teaching
+                Experience</label>
+              {{ profile.teaching_experience }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.research_interests.id_for_label }}">Research
+                Interests</label>
+              {{ profile.research_interests }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1"
+                for="{{ profile.publications.id_for_label }}">Publications</label>
+              {{ profile.publications }}
+            </div>
+          </div>
+
+          <!-- Science -->
+          <div class="dept-section row g-3 d-none" data-category="Science">
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.research_interests.id_for_label }}">Research
+                Interests</label>
+              {{ profile.research_interests }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.laboratory_skills.id_for_label }}">Laboratory
+                Skills</label>
+              {{ profile.laboratory_skills }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.publications.id_for_label }}">Research
+                Publications</label>
+              {{ profile.publications }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.research_projects.id_for_label }}">Research
+                Projects</label>
+              {{ profile.research_projects }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.research_profile_url.id_for_label }}">Research
+                Profile URL (Optional)</label>
+              {{ profile.research_profile_url }}
+            </div>
+          </div>
+
+          <!-- Commerce / Management -->
+          <div class="dept-section row g-3 d-none" data-category="Commerce">
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.business_skills.id_for_label }}">Business
+                Skills</label>
+              {{ profile.business_skills }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1" for="{{ profile.financial_expertise.id_for_label }}">Financial
+                Expertise</label>
+              {{ profile.financial_expertise }}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-medium mb-1"
+                for="{{ profile.professional_certifications.id_for_label }}">Professional Certifications</label>
+              {{ profile.professional_certifications }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.management_experience.id_for_label }}">Management
+                Experience</label>
+              {{ profile.management_experience }}
+            </div>
+          </div>
+
+          <!-- Rural Development / Social Science -->
+          <div class="dept-section row g-3 d-none" data-category="Rural Development">
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.field_work_experience.id_for_label }}">Field Work
+                Experience</label>
+              {{ profile.field_work_experience }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.development_projects.id_for_label }}">Development
+                Projects</label>
+              {{ profile.development_projects }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.ngo_experience.id_for_label }}">NGO
+                Experience</label>
+              {{ profile.ngo_experience }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.community_engagement.id_for_label }}">Community
+                Engagement</label>
+              {{ profile.community_engagement }}
+            </div>
+            <div class="col-12">
+              <label class="form-label fw-medium mb-1" for="{{ profile.publications.id_for_label }}">Research
+                Publications</label>
+              {{ profile.publications }}
+            </div>
+          </div>
+
         </div>
       </div>
 
@@ -478,16 +578,6 @@
             </div>
 
             <div class="col-12">
-              <label class="form-label fw-medium mb-1" for="{{ profile.skills.id_for_label }}">
-                Skills
-              </label>
-              {{ profile.skills }}
-              {% if profile.skills.errors %}
-              <div class="text-danger small mt-1">{{ profile.skills.errors|striptags }}</div>
-              {% endif %}
-            </div>
-
-            <div class="col-12">
               <label class="form-label fw-medium mb-1" for="{{ profile.achievements.id_for_label }}">
                 Achievements
               </label>
@@ -497,9 +587,19 @@
               {% endif %}
             </div>
 
-            <div class="col-md-4">
+            <div class="col-12 dept-field" data-categories="Computing,Science,Commerce">
+              <label class="form-label fw-medium mb-1" for="{{ profile.skills.id_for_label }}">
+                Skills
+              </label>
+              {{ profile.skills }}
+              {% if profile.skills.errors %}
+              <div class="text-danger small mt-1">{{ profile.skills.errors|striptags }}</div>
+              {% endif %}
+            </div>
+
+            <div class="col-md-6 dept-field" data-categories="Computing,Humanities,Commerce">
               <label class="form-label fw-medium mb-1" for="{{ profile.linkedin_url.id_for_label }}">
-                LinkedIn Profile URL
+                LinkedIn Profile URL (Optional)
               </label>
               {{ profile.linkedin_url }}
               {% if profile.linkedin_url.errors %}
@@ -507,48 +607,24 @@
               {% endif %}
             </div>
 
-            <div class="col-md-4">
+            <div class="col-md-6 dept-field" data-categories="Computing">
               <label class="form-label fw-medium mb-1" for="{{ profile.github_url.id_for_label }}">
-                GitHub Profile URL
+                GitHub Profile URL (Optional)
               </label>
               {{ profile.github_url }}
               {% if profile.github_url.errors %}
               <div class="text-danger small mt-1">{{ profile.github_url.errors|striptags }}</div>
               {% endif %}
             </div>
-
-            <div class="col-md-4">
-              <label class="form-label fw-medium mb-1" for="{{ profile.portfolio_url.id_for_label }}">
-                Personal Portfolio URL
-              </label>
-              {{ profile.portfolio_url }}
-              {% if profile.portfolio_url.errors %}
-              <div class="text-danger small mt-1">{{ profile.portfolio_url.errors|striptags }}</div>
-              {% endif %}
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label fw-medium mb-1" for="{{ profile.profile_visibility.id_for_label }}">
-                Profile Visibility
-              </label>
-              {{ profile.profile_visibility }}
-            </div>
-
-            <div class="col-md-6 d-flex align-items-end">
-              <div class="form-check mb-2">
-                {{ profile.directory_consent }}
-                <label class="form-check-label" for="{{ profile.directory_consent.id_for_label }}">
-                  Display my profile in the NBU Alumni Directory
-                </label>
-              </div>
-            </div>
           </div>
         </div>
       </div>
 
-      <!-- 6. Preview and Submit -->
+      <!-- 6. Submit -->
       <div class="d-flex justify-content-end gap-2 mb-5">
-        <a href="{% url 'profile_view' %}" class="btn btn-outline-secondary">Preview Profile</a>
+        <a href="{% url 'profile_view' %}" class="btn btn-outline-secondary px-4">
+          Cancel
+        </a>
         <button type="submit" class="btn btn-primary px-4" style="background-color: #1e3a8a; border-color: #1e3a8a;">
           Save &amp; Update Profile
         </button>
@@ -558,7 +634,7 @@
   </div>
 </div>
 
-<!-- Interactive scripts: Bootstrap classes, image preview, address sync, other dept, mobile code, dynamic courses, professional status -->
+<!-- Interactive scripts: Bootstrap classes, image preview, address sync, other dept, other exam, mobile code, dynamic courses, add/remove exam, dept-specific fields -->
 <script>
   document.querySelectorAll('form input, form select:not(#countryCodeSelect):not(#id_course), form textarea').forEach(el => {
     if (el.type === 'checkbox' || el.type === 'radio') {
@@ -624,6 +700,29 @@
 
     toggleOtherDept();
     deptSelect.addEventListener('change', toggleOtherDept);
+  }
+
+  const examSelect = document.getElementById('id_exam_qualified');
+  const otherExamInput = document.getElementById('id_other_exam');
+
+  if (examSelect && otherExamInput) {
+    const otherExamWrapper = otherExamInput.closest('.col-md-6, .col-12');
+
+    function toggleOtherExam() {
+      const isOther = examSelect.value === 'Other';
+      if (otherExamWrapper) {
+        otherExamWrapper.style.display = isOther ? 'block' : 'none';
+      }
+      otherExamInput.disabled = !isOther;
+      if (!isOther) {
+        otherExamInput.value = '';
+      } else {
+        otherExamInput.focus();
+      }
+    }
+
+    toggleOtherExam();
+    examSelect.addEventListener('change', toggleOtherExam);
   }
 
   const hiddenMobile = document.getElementById('id_mobile_number');
@@ -768,20 +867,101 @@
     levelSelect.addEventListener('change', () => populateCourses(''));
   }
 
-  const profStatus = document.getElementById('id_professional_status');
-  const empMetaSec = document.getElementById('employmentMetaSection');
-  const studySec = document.getElementById('studySection');
-  const jobPrefSec = document.getElementById('jobPrefSection');
+  const addExamBtn = document.getElementById('add-exam-btn');
+  const examFormList = document.getElementById('exam-form-list');
+  const emptyExamTemplate = document.getElementById('empty-exam-form');
+  const totalExamForms = document.getElementById('id_exam_qualifications-TOTAL_FORMS');
 
-  if (profStatus) {
-    function toggleProfessionalSections() {
-      const val = profStatus.value;
-      if (empMetaSec) empMetaSec.classList.toggle('d-none', !['Employed', 'Self-employed', 'Business Owner', 'Government Employee'].includes(val));
-      if (studySec) studySec.classList.toggle('d-none', !['Student', 'Higher Studies'].includes(val));
-      if (jobPrefSec) jobPrefSec.classList.toggle('d-none', val !== 'Seeking Opportunities');
-    }
-    toggleProfessionalSections();
-    profStatus.addEventListener('change', toggleProfessionalSections);
+  function updateExamBadges() {
+    if (!examFormList) return;
+    let visibleCount = 1;
+    examFormList.querySelectorAll('.exam-form-row').forEach(row => {
+      if (row.style.display !== 'none') {
+        const badge = row.querySelector('.exam-badge');
+        if (badge) badge.textContent = `Exam #${visibleCount++}`;
+      }
+    });
+  }
+
+  if (examFormList && totalExamForms) {
+    examFormList.addEventListener('click', function (e) {
+      const removeBtn = e.target.closest('.remove-exam-btn');
+      if (!removeBtn) return;
+
+      const row = removeBtn.closest('.exam-form-row');
+      if (!row) return;
+
+      const isExisting = row.dataset.existing === 'true';
+      const deleteCheckbox = row.querySelector('input[type="checkbox"][name$="-DELETE"]');
+
+      if (isExisting && deleteCheckbox) {
+        deleteCheckbox.checked = true;
+        row.style.display = 'none';
+      } else {
+        row.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]), select, textarea').forEach(input => {
+          input.value = '';
+        });
+        if (deleteCheckbox) deleteCheckbox.checked = true;
+        row.style.display = 'none';
+      }
+
+      updateExamBadges();
+    });
+  }
+
+  if (addExamBtn && examFormList && emptyExamTemplate && totalExamForms) {
+    addExamBtn.addEventListener('click', function () {
+      const formIndex = parseInt(totalExamForms.value, 10);
+      const newFormHtml = emptyExamTemplate.innerHTML.replace(/__prefix__/g, formIndex);
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = newFormHtml.trim();
+      const newRow = wrapper.firstElementChild;
+      newRow.dataset.existing = 'false';
+
+      newRow.querySelectorAll('input, select, textarea').forEach(el => {
+        if (el.type === 'checkbox' || el.type === 'radio') {
+          el.classList.add('form-check-input');
+        } else if (el.type !== 'hidden') {
+          el.classList.add('form-control');
+        }
+      });
+
+      examFormList.appendChild(newRow);
+      totalExamForms.value = formIndex + 1;
+      updateExamBadges();
+    });
+  }
+
+  const DEPT_CATEGORY_MAP = {{ dept_category_map_json| safe }};
+  const deptCard = document.getElementById('dept-specific-card');
+  const deptBadge = document.getElementById('dept-category-badge');
+  const deptSections = document.querySelectorAll('.dept-section');
+  const deptFields = document.querySelectorAll('.dept-field');
+
+  function updateDeptSpecificFields() {
+    if (!deptSelect || !deptCard) return;
+    const selectedDept = deptSelect.value;
+    const category = DEPT_CATEGORY_MAP[selectedDept] || 'Other';
+
+    let anyVisible = false;
+    deptSections.forEach(section => {
+      const match = section.dataset.category === category;
+      section.classList.toggle('d-none', !match);
+      if (match) anyVisible = true;
+    });
+
+    deptFields.forEach(field => {
+      const allowed = (field.dataset.categories || '').split(',').map(s => s.trim());
+      field.classList.toggle('d-none', !allowed.includes(category));
+    });
+
+    deptCard.classList.toggle('d-none', !anyVisible);
+    if (deptBadge) deptBadge.textContent = category;
+  }
+
+  if (deptSelect) {
+    updateDeptSpecificFields();
+    deptSelect.addEventListener('change', updateDeptSpecificFields);
   }
 </script>
 {% endblock %}
