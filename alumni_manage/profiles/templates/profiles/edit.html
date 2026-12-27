@@ -634,6 +634,10 @@
   </div>
 </div>
 
+<script id="dept-category-map-data" type="application/json">
+  {{ dept_category_map_json|safe }}
+</script>
+
 <!-- Interactive scripts: Bootstrap classes, image preview, address sync, other dept, other exam, mobile code, dynamic courses, add/remove exam, dept-specific fields -->
 <script>
   document.querySelectorAll('form input, form select:not(#countryCodeSelect):not(#id_course), form textarea').forEach(el => {
@@ -932,7 +936,16 @@
     });
   }
 
-  const DEPT_CATEGORY_MAP = {{ dept_category_map_json| safe }};
+  let DEPT_CATEGORY_MAP = {};
+  const deptMapEl = document.getElementById('dept-category-map-data');
+  if (deptMapEl) {
+    try {
+      DEPT_CATEGORY_MAP = JSON.parse(deptMapEl.textContent || '{}');
+    } catch (e) {
+      DEPT_CATEGORY_MAP = {};
+    }
+  }
+
   const deptCard = document.getElementById('dept-specific-card');
   const deptBadge = document.getElementById('dept-category-badge');
   const deptSections = document.querySelectorAll('.dept-section');
