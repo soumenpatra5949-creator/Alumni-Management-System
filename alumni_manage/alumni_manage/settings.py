@@ -10,9 +10,10 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
-from dotenv import load_dotenv
-load_dotenv()  # loads variables from .env into os.environ
 from pathlib import Path
+from dotenv import load_dotenv
+
+load_dotenv()  # loads variables from .env into os.environ
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -121,9 +122,12 @@ DATABASES = {
     }
 }
 
-LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'directory_search'
-LOGOUT_REDIRECT_URL = 'login'
+# Auth & Redirects (using django-allauth route names)
+LOGIN_URL = 'account_login'
+LOGIN_REDIRECT_URL = '/profile/edit/'
+LOGOUT_REDIRECT_URL = 'account_login'
+ACCOUNT_LOGOUT_REDIRECT_URL = '/accounts/login/'
+
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
@@ -165,6 +169,9 @@ STATICFILES_DIRS = [
     BASE_DIR / 'static',
 ]
 
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'
+
 
 # Email
 # https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
@@ -181,10 +188,6 @@ AUTHENTICATION_BACKENDS = [
     'django.contrib.auth.backends.ModelBackend',
     'allauth.account.auth_backends.AuthenticationBackend',
 ]
-
-# After login/logout redirects
-LOGIN_REDIRECT_URL = '/profile/edit/'
-ACCOUNT_LOGOUT_REDIRECT_URL = '/accounts/login/'
 
 # Use email as primary identifier (matches your custom User model)
 ACCOUNT_LOGIN_METHODS = {'email'}
@@ -208,9 +211,5 @@ SOCIALACCOUNT_PROVIDERS = {
         'FETCH_USERINFO': True,
     }
 }
-# config/settings.py
 
 SOCIALACCOUNT_LOGIN_ON_GET = True
-
-MEDIA_URL = '/media/'
-MEDIA_ROOT = BASE_DIR / 'media'

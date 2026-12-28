@@ -18,7 +18,7 @@ class AlumniProfile(models.Model):
     ]
 
     EXAM_CHOICES = [
-        ('NET', 'NET'),
+        ('UGC NET', 'UGC NET'),
         ('SET', 'SET'),
         ('GATE', 'GATE'),
         ('WBCS', 'WBCS'),
@@ -126,68 +126,46 @@ class AlumniProfile(models.Model):
         blank=True,
         verbose_name='Programme Level',
     )
-    course = models.CharField(
-        max_length=200,
-        blank=True,
-        verbose_name='Course / Degree',
-    )
-    postgraduation_year = models.IntegerField(verbose_name='Postgraduation Year')
+    course = models.CharField(max_length=200, blank=True, verbose_name='Course / Degree')
+    postgraduation_year = models.IntegerField(null=True, blank=True, verbose_name='Postgraduation Year')
     exam_qualified = models.CharField(
         max_length=50,
         choices=EXAM_CHOICES,
         blank=True,
         verbose_name='Other Examination Qualified',
     )
-    other_exam = models.CharField(
-        max_length=150,
-        blank=True,
-        verbose_name='Other Examination Name',
-    )
+    other_exam = models.CharField(max_length=150, blank=True, verbose_name='Other Examination Name')
 
     # Employment Information
-    current_occupation = models.CharField(
-        max_length=150, blank=True, verbose_name='Current Occupation'
-    )
-    organization_name = models.CharField(
-        max_length=250, blank=True, verbose_name='Organization Name'
-    )
-    designation = models.CharField(
-        max_length=200, blank=True, verbose_name='Designation'
-    )
+    current_occupation = models.CharField(max_length=150, blank=True, verbose_name='Current Occupation')
+    organization_name = models.CharField(max_length=250, blank=True, verbose_name='Organization Name')
+    designation = models.CharField(max_length=200, blank=True, verbose_name='Designation')
     present_salary = models.DecimalField(
         max_digits=12, decimal_places=2, null=True, blank=True, verbose_name='Present Salary'
     )
-    organization_location = models.CharField(
-        max_length=200, blank=True, verbose_name='Organization Location'
-    )
+    organization_location = models.CharField(max_length=200, blank=True, verbose_name='Organization Location')
 
-    # --- Department-Specific Optional Fields ---
-
-    # Computing / IT
+    # Department-Specific Optional Fields
     technical_skills = models.TextField(blank=True, verbose_name='Technical Skills')
     programming_languages = models.TextField(blank=True, verbose_name='Programming Languages')
     frameworks_technologies = models.TextField(blank=True, verbose_name='Frameworks and Technologies')
     portfolio_url = models.URLField(blank=True, verbose_name='Personal Portfolio URL')
     projects_certifications = models.TextField(blank=True, verbose_name='Projects and Certifications')
 
-    # Arts / Humanities
     subject_expertise = models.TextField(blank=True, verbose_name='Subject Expertise')
     teaching_experience = models.TextField(blank=True, verbose_name='Teaching Experience')
 
-    # Science (also shares research_interests & publications)
     research_interests = models.TextField(blank=True, verbose_name='Research Interests')
     laboratory_skills = models.TextField(blank=True, verbose_name='Laboratory Skills')
     publications = models.TextField(blank=True, verbose_name='Publications / Research Publications')
     research_projects = models.TextField(blank=True, verbose_name='Research Projects')
     research_profile_url = models.URLField(blank=True, verbose_name='Research Profile URL (Google Scholar / ORCID)')
 
-    # Commerce / Management
     business_skills = models.TextField(blank=True, verbose_name='Business Skills')
     financial_expertise = models.TextField(blank=True, verbose_name='Financial Expertise')
     management_experience = models.TextField(blank=True, verbose_name='Management Experience')
     professional_certifications = models.TextField(blank=True, verbose_name='Professional Certifications')
 
-    # Rural Development / Social Science
     field_work_experience = models.TextField(blank=True, verbose_name='Field Work Experience')
     development_projects = models.TextField(blank=True, verbose_name='Development Projects')
     ngo_experience = models.TextField(blank=True, verbose_name='NGO Experience')
@@ -199,12 +177,6 @@ class AlumniProfile(models.Model):
     achievements = models.TextField(blank=True, verbose_name='Achievements')
     linkedin_url = models.URLField(blank=True, verbose_name='LinkedIn Profile URL')
     github_url = models.URLField(blank=True, verbose_name='GitHub Profile URL')
-    # profile_visibility = models.CharField(
-    #     max_length=20,
-    #     choices=[('Public', 'Public'), ('Alumni Only', 'Alumni Only'), ('Private', 'Private')],
-    #     default='Alumni Only',
-    # )
-    # directory_consent = models.BooleanField(default=True)
 
     @property
     def department_category(self):
@@ -239,7 +211,7 @@ class Qualification(models.Model):
     profile = models.ForeignKey(AlumniProfile, on_delete=models.CASCADE, related_name='qualifications')
     qual_type = models.CharField(max_length=20, choices=QUAL_TYPE_CHOICES)
     name = models.CharField(max_length=200)
-    year = models.IntegerField()
+    year = models.IntegerField(null=True, blank=True)
     institution = models.CharField(max_length=300, blank=True)
 
     class Meta:
@@ -267,7 +239,7 @@ class ExaminationQualification(models.Model):
     )
     exam_name = models.CharField(max_length=100, choices=EXAM_CHOICES)
     subject = models.CharField(max_length=150, blank=True)
-    year = models.IntegerField()
+    year = models.IntegerField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='Qualified')
 
     class Meta:
