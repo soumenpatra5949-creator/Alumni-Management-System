@@ -3,36 +3,153 @@
 {% block title %}{{ alumni.full_name }} | Alumni Profile{% endblock %}
 
 {% block content %}
-<div class="d-flex align-items-center gap-3 mb-4">
-  {% if alumni.profile_picture %}
-  <img src="{{ alumni.profile_picture.url }}" alt="{{ alumni.full_name }}" class="rounded-circle object-fit-cover"
-    width="96" height="96">
-  {% else %}
-  <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center"
-    style="width:96px;height:96px;font-size:2rem;">{{ alumni.full_name|slice:":1"|upper }}</div>
-  {% endif %}
-  <div>
-    <h1 class="fw-bold mb-1">{{ alumni.full_name }}</h1>
-    <p class="text-muted mb-0">{{ alumni.department }}{% if alumni.postgraduation_year %} · Postgraduation {{
-      alumni.postgraduation_year }}{% endif %}</p>
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+  <div class="card-body p-4">
+    <div class="d-flex flex-column flex-md-row align-items-center align-items-md-start gap-4">
+      {% if alumni.profile_picture %}
+      <img src="{{ alumni.profile_picture.url }}" alt="{{ alumni.full_name }}"
+        class="rounded-circle object-fit-cover border" width="110" height="110">
+      {% else %}
+      <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+        style="width:110px;height:110px;font-size:2.4rem;">
+        {{ alumni.full_name|slice:":1"|upper }}
+      </div>
+      {% endif %}
+
+      <div class="flex-grow-1 text-center text-md-start">
+        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-md-start gap-2 mb-1">
+          <h1 class="fw-bold mb-0">{{ alumni.full_name }}</h1>
+          {% if alumni.programme_level %}
+          <span class="badge bg-primary-subtle text-primary">{{ alumni.get_programme_level_display }}</span>
+          {% endif %}
+          {% if alumni.department_category %}
+          <span class="badge bg-light text-dark border">{{ alumni.department_category }}</span>
+          {% endif %}
+        </div>
+
+        <p class="text-muted mb-2">
+          {{ alumni.department }}{% if alumni.course %} · {{ alumni.course }}{% endif %}
+          {% if alumni.postgraduation_year %} · Batch {{ alumni.postgraduation_year }}{% endif %}
+        </p>
+
+        {% if alumni.current_occupation or alumni.organization_name %}
+        <p class="mb-2">
+          <i class="bi bi-briefcase text-primary me-1"></i>
+          <strong>{{ alumni.designation|default:alumni.current_occupation }}</strong>
+          {% if alumni.organization_name %} at {{ alumni.organization_name }}{% endif %}
+          {% if alumni.organization_location %} ({{ alumni.organization_location }}){% endif %}
+        </p>
+        {% endif %}
+
+        <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-2">
+          {% if alumni.exam_qualified and alumni.exam_qualified != "None" %}
+          <span class="badge bg-success-subtle text-success border">
+            <i class="bi bi-award me-1"></i> {{ alumni.exam_qualified }}
+          </span>
+          {% endif %}
+          {% if alumni.linkedin_url %}
+          <a href="{{ alumni.linkedin_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-linkedin me-1"></i> LinkedIn
+          </a>
+          {% endif %}
+          {% if alumni.github_url %}
+          <a href="{{ alumni.github_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark">
+            <i class="bi bi-github me-1"></i> GitHub
+          </a>
+          {% endif %}
+          {% if alumni.portfolio_url %}
+          <a href="{{ alumni.portfolio_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">
+            <i class="bi bi-globe me-1"></i> Portfolio
+          </a>
+          {% endif %}
+          {% if alumni.research_profile_url %}
+          <a href="{{ alumni.research_profile_url }}" target="_blank" rel="noopener"
+            class="btn btn-sm btn-outline-info">
+            <i class="bi bi-journal-text me-1"></i> Research Profile
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
 <div class="row g-4">
+  <!-- Left Column -->
   <div class="col-lg-7">
-    <div class="card shadow-sm mb-4">
-      <div class="card-header bg-white">
-        <h5 class="mb-0">Employment History</h5>
+    <!-- Employment Information (Profile Fields) -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold mb-0"><i class="bi bi-briefcase text-primary me-2"></i>Present Occupation</h5>
+      </div>
+      <div class="card-body">
+        {% if alumni.current_occupation or alumni.organization_name or alumni.designation %}
+        <div class="row g-3">
+          {% if alumni.current_occupation %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Occupation</small>
+            <strong>{{ alumni.current_occupation }}</strong>
+          </div>
+          {% endif %}
+          {% if alumni.designation %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Designation</small>
+            <strong>{{ alumni.designation }}</strong>
+          </div>
+          {% endif %}
+          {% if alumni.organization_name %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Organisation</small>
+            <strong>{{ alumni.organization_name }}</strong>
+          </div>
+          {% endif %}
+          {% if alumni.organization_location %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Location</small>
+            <strong>{{ alumni.organization_location }}</strong>
+          </div>
+          {% endif %}
+          {% if user.is_staff or user.is_superuser or alumni.user_id == user.id %}
+          {% if alumni.present_salary %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Present Salary</small>
+            <strong>₹ {{ alumni.present_salary }}</strong>
+          </div>
+          {% endif %}
+          {% endif %}
+        </div>
+        {% else %}
+        <p class="text-muted mb-0">No current occupation details added.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Detailed Employment History (EmploymentDetail model) -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold mb-0"><i class="bi bi-clock-history text-primary me-2"></i>Employment History</h5>
       </div>
       <div class="card-body">
         {% for employment in alumni.employments.all %}
-        <div class="border-bottom pb-3 mb-3">
-          <strong>{{ employment.designation }}</strong> at {{ employment.organisation }}
-          {% if employment.is_current %}<span class="badge bg-success ms-1">Current</span>{% endif %}
-          {% if employment.start_date %}<div class="small text-muted">Started {{ employment.start_date }}</div>{% endif
-          %}
-          {% if user.role == "admin" or user.is_superuser or alumni.show_salary and alumni.user_id == user.id %}
-          {% if employment.present_salary %}<div class="small">Salary: ₹{{ employment.present_salary }}</div>{% endif %}
+        <div class="border-bottom pb-3 mb-3 {% if forloop.last %}border-0 pb-0 mb-0{% endif %}">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <strong>{{ employment.designation }}</strong> at {{ employment.organisation }}
+              {% if employment.is_current %}<span class="badge bg-success ms-1">Current</span>{% endif %}
+            </div>
+            {% if employment.start_date %}
+            <small class="text-muted text-nowrap">
+              {{ employment.start_date|date:"M Y" }}{% if employment.end_date %} – {{ employment.end_date|date:"M Y" }}{% endif %}
+            </small>
+            {% endif %}
+          </div>
+          {% if employment.description %}
+          <p class="small text-muted mb-1 mt-1">{{ employment.description }}</p>
+          {% endif %}
+          {% if user.is_staff or user.is_superuser or alumni.user_id == user.id %}
+          {% if employment.present_salary %}
+          <div class="small mt-1"><i class="bi bi-currency-rupee"></i> {{ employment.present_salary }}</div>
+          {% endif %}
           {% endif %}
         </div>
         {% empty %}
@@ -40,42 +157,283 @@
         {% endfor %}
       </div>
     </div>
+
+    <!-- Department-Specific Details (Skills, Research, Business, etc.) -->
+    {% if alumni.about or alumni.skills or alumni.achievements or alumni.technical_skills or alumni.programming_languages or alumni.frameworks_technologies or alumni.projects_certifications or alumni.subject_expertise or alumni.teaching_experience or alumni.research_interests or alumni.laboratory_skills or alumni.publications or alumni.research_projects or alumni.business_skills or alumni.financial_expertise or alumni.management_experience or alumni.professional_certifications or alumni.field_work_experience or alumni.development_projects or alumni.ngo_experience or alumni.community_engagement %}
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold mb-0"><i class="bi bi-stars text-primary me-2"></i>Professional &amp; Academic Details</h5>
+      </div>
+      <div class="card-body">
+        <div class="row g-3">
+          {% if alumni.about %}
+          <div class="col-12">
+            <small class="text-muted d-block">About</small>
+            <p class="mb-0">{{ alumni.about|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.skills %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Skills</small>
+            <p class="mb-0">{{ alumni.skills|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.achievements %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Achievements</small>
+            <p class="mb-0">{{ alumni.achievements|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.technical_skills %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Technical Skills</small>
+            <p class="mb-0">{{ alumni.technical_skills|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.programming_languages %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Programming Languages</small>
+            <p class="mb-0">{{ alumni.programming_languages|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.frameworks_technologies %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Frameworks &amp; Technologies</small>
+            <p class="mb-0">{{ alumni.frameworks_technologies|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.projects_certifications %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Projects &amp; Certifications</small>
+            <p class="mb-0">{{ alumni.projects_certifications|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.subject_expertise %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Subject Expertise</small>
+            <p class="mb-0">{{ alumni.subject_expertise|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.teaching_experience %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Teaching Experience</small>
+            <p class="mb-0">{{ alumni.teaching_experience|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.research_interests %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Research Interests</small>
+            <p class="mb-0">{{ alumni.research_interests|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.laboratory_skills %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Laboratory Skills</small>
+            <p class="mb-0">{{ alumni.laboratory_skills|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.publications %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Publications</small>
+            <p class="mb-0">{{ alumni.publications|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.research_projects %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Research Projects</small>
+            <p class="mb-0">{{ alumni.research_projects|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.business_skills %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Business Skills</small>
+            <p class="mb-0">{{ alumni.business_skills|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.financial_expertise %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Financial Expertise</small>
+            <p class="mb-0">{{ alumni.financial_expertise|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.management_experience %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Management Experience</small>
+            <p class="mb-0">{{ alumni.management_experience|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.professional_certifications %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Professional Certifications</small>
+            <p class="mb-0">{{ alumni.professional_certifications|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.field_work_experience %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Field Work Experience</small>
+            <p class="mb-0">{{ alumni.field_work_experience|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.development_projects %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Development Projects</small>
+            <p class="mb-0">{{ alumni.development_projects|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.ngo_experience %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">NGO Experience</small>
+            <p class="mb-0">{{ alumni.ngo_experience|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+          {% if alumni.community_engagement %}
+          <div class="col-md-6">
+            <small class="text-muted d-block">Community Engagement</small>
+            <p class="mb-0">{{ alumni.community_engagement|linebreaksbr }}</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
   </div>
+
+  <!-- Right Column -->
   <div class="col-lg-5">
-    <div class="card shadow-sm mb-4">
-      <div class="card-header bg-white">
-        <h5 class="mb-0">Qualifications</h5>
+    <!-- Qualifications -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold mb-0"><i class="bi bi-mortarboard text-primary me-2"></i>Qualifications</h5>
       </div>
       <div class="card-body">
         {% for qualification in alumni.qualifications.all %}
-        <div class="border-bottom pb-2 mb-2">
-          <strong>{{ qualification.get_qual_type_display }}</strong>: {{ qualification.name }} ({{ qualification.year
-          }})
-          {% if qualification.institution %}<div class="small text-muted">{{ qualification.institution }}</div>{% endif
-          %}
+        <div class="border-bottom pb-2 mb-2 {% if forloop.last %}border-0 pb-0 mb-0{% endif %}">
+          <strong>{{ qualification.get_qual_type_display }}</strong>: {{ qualification.name }}
+          {% if qualification.year %}<span class="text-muted">({{ qualification.year }})</span>{% endif %}
+          {% if qualification.institution %}<div class="small text-muted">{{ qualification.institution }}</div>{% endif %}
         </div>
         {% empty %}
         <p class="text-muted mb-0">No qualifications added.</p>
         {% endfor %}
       </div>
     </div>
-    <div class="card shadow-sm">
-      <div class="card-header bg-white">
-        <h5 class="mb-0">Contact</h5>
+
+    <!-- Examination Qualifications -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold mb-0"><i class="bi bi-award text-primary me-2"></i>Examinations Qualified</h5>
       </div>
       <div class="card-body">
-        {% if alumni.show_phone or user.role == "admin" or user.is_superuser or alumni.user_id == user.id %}
-        {% if alumni.phone %}<div><strong>Phone:</strong> {{ alumni.phone }}</div>{% endif %}
+        {% if alumni.exam_qualified and alumni.exam_qualified != "None" %}
+        <div class="mb-2">
+          <span class="badge bg-success-subtle text-success border">
+            {{ alumni.exam_qualified }}{% if alumni.other_exam %} ({{ alumni.other_exam }}){% endif %}
+          </span>
+        </div>
         {% endif %}
-        {% if alumni.show_address or user.role == "admin" or user.is_superuser or alumni.user_id == user.id %}
-        {% if alumni.present_address %}<div><strong>Address:</strong> {{ alumni.present_address }}</div>{% endif %}
+        {% for eq in alumni.exam_qualifications.all %}
+        <div class="border-bottom pb-2 mb-2 {% if forloop.last %}border-0 pb-0 mb-0{% endif %}">
+          <strong>{{ eq.exam_name }}</strong>
+          {% if eq.subject %} — {{ eq.subject }}{% endif %}
+          {% if eq.year %} <span class="text-muted">({{ eq.year }})</span>{% endif %}
+          <span class="badge bg-light text-dark border ms-1">{{ eq.status }}</span>
+        </div>
+        {% empty %}
+        {% if not alumni.exam_qualified or alumni.exam_qualified == "None" %}
+        <p class="text-muted mb-0">No exam qualifications added.</p>
         {% endif %}
-        {% if alumni.linkedin_url %}<div><a href="{{ alumni.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>
-        </div>{% endif %}
-        {% if alumni.user.email %}<div><a href="mailto:{{ alumni.user.email }}">Email</a></div>{% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Academic Background -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold mb-0"><i class="bi bi-book text-primary me-2"></i>Academic Background</h5>
+      </div>
+      <div class="card-body">
+        <div class="mb-2"><small class="text-muted d-block">Department</small><strong>{{ alumni.department }}</strong>
+        </div>
+        {% if alumni.other_department %}
+        <div class="mb-2"><small class="text-muted d-block">Other Department</small><strong>{{ alumni.other_department }}</strong></div>
+        {% endif %}
+        {% if alumni.programme_level %}
+        <div class="mb-2"><small class="text-muted d-block">Programme Level</small><strong>{{ alumni.get_programme_level_display }}</strong></div>
+        {% endif %}
+        {% if alumni.course %}
+        <div class="mb-2"><small class="text-muted d-block">Course / Degree</small><strong>{{ alumni.course }}</strong>
+        </div>
+        {% endif %}
+        {% if alumni.postgraduation_year %}
+        <div class="mb-2"><small class="text-muted d-block">Postgraduation Year</small><strong>{{ alumni.postgraduation_year }}</strong></div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Contact Details -->
+    <div class="card border-0 shadow-sm rounded-4">
+      <div class="card-header bg-white border-0 pt-4 pb-0">
+        <h5 class="fw-bold mb-0"><i class="bi bi-envelope text-primary me-2"></i>Contact</h5>
+      </div>
+      <div class="card-body">
+        {% if alumni.user.email %}
+        <div class="mb-2">
+          <i class="bi bi-envelope me-2 text-muted"></i>
+          <a href="mailto:{{ alumni.user.email }}">{{ alumni.user.email }}</a>
+        </div>
+        {% endif %}
+
+        {% if alumni.mobile_number %}
+        <div class="mb-2">
+          <i class="bi bi-telephone me-2 text-muted"></i>
+          {% if user.is_staff or user.is_superuser or alumni.user_id == user.id %}
+          {{ alumni.mobile_number }}
+          {% else %}
+          <span class="text-muted">Hidden (private)</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if alumni.present_address %}
+        <div class="mb-2">
+          <i class="bi bi-geo-alt me-2 text-muted"></i>
+          {% if user.is_staff or user.is_superuser or alumni.user_id == user.id %}
+          {{ alumni.present_address }}
+          {% else %}
+          <span class="text-muted">Hidden (private)</span>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if alumni.linkedin_url %}
+        <div class="mb-2">
+          <i class="bi bi-linkedin me-2 text-primary"></i>
+          <a href="{{ alumni.linkedin_url }}" target="_blank" rel="noopener">LinkedIn Profile</a>
+        </div>
+        {% endif %}
+
+        {% if user.is_staff or user.is_superuser %}
+        <hr>
+        <div class="small text-muted">
+          <strong>Admin-only:</strong>
+          {% if alumni.permanent_address %}<div>Permanent Address: {{ alumni.permanent_address }}</div>{% endif %}
+          {% if alumni.date_of_birth %}<div>DOB: {{ alumni.date_of_birth }}</div>{% endif %}
+          {% if alumni.gender %}<div>Gender: {{ alumni.gender }}</div>{% endif %}
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>
 </div>
-<a href="{% url 'directory_search' %}" class="btn btn-outline-secondary mt-4">Back to Directory</a>
+
+<div class="mt-4 d-flex gap-2">
+  <a href="{% url 'directory_search' %}" class="btn btn-outline-secondary">
+    <i class="bi bi-arrow-left me-1"></i> Back to Directory
+  </a>
+  {% if alumni.user_id == user.id %}
+  <a href="{% url 'profile_edit' %}" class="btn btn-primary">
+    <i class="bi bi-pencil-square me-1"></i> Edit My Profile
+  </a>
+  {% endif %}
+</div>
 {% endblock %}

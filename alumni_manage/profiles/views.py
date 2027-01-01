@@ -1,4 +1,5 @@
 import json
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -52,7 +53,7 @@ class OptionalInlineFormSet(BaseInlineFormSet):
             field.required = False
 
     def _should_delete_form(self, form):
-        if super()._should_delete_form(form):
+        if super()._should_delete_form(form): # type: ignore
             return True
         return not form.instance.pk and not form.has_changed()
 
@@ -205,6 +206,8 @@ def _build_domain_highlights(profile):
 
 def _save_formset(formset, profile, defaults):
     for form in formset:
+        if not hasattr(form, 'cleaned_data'):
+            continue
         if not form.has_changed() and not form.instance.pk:
             continue
         if form.cleaned_data.get('DELETE'):
@@ -226,9 +229,9 @@ def view_profile(request):
         return redirect('profile_edit')
     return render(request, 'profiles/view.html', {
         'profile': profile,
-        'employments': profile.employments.all(),
-        'qualifications': profile.qualifications.all(),
-        'exam_qualifications': profile.exam_qualifications.all(),
+        'employments': profile.employments.all(), # type: ignore
+        'qualifications': profile.qualifications.all(), # type: ignore
+        'exam_qualifications': profile.exam_qualifications.all(), # type: ignore
         'domain_highlights': _build_domain_highlights(profile),
     })
 

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <title>NBU Alumni Report</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 24px;
+      color: #1f2937;
+    }
+
+    h1 {
+      color: #1a2b6d;
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .meta {
+      color: #6b7a99;
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th,
+    td {
+      border: 1px solid #d7dce8;
+      padding: 6px 8px;
+      text-align: left;
+    }
+
+    th {
+      background: #eef4ff;
+      color: #1a2b6d;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8f9fc;
+    }
+
+    @media print {
+      .no-print {
+        display: none;
+      }
+
+      body {
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="no-print" style="margin-bottom:14px;">
+    <button onclick="window.print()"
+      style="background:#1a2b6d;color:#fff;border:none;padding:8px 16px;border-radius:6px;cursor:pointer;">
+      Print / Save as PDF
+    </button>
+    <a href="{% url 'report_dashboard' %}" style="margin-left:10px;color:#1a2b6d;text-decoration:none;font-size:13px;">←
+      Back to Dashboard</a>
+  </div>
+
+  <h1>University of North Bengal — Alumni Report</h1>
+  <div class="meta">
+    Generated: {{ generated_at|date:"d M Y, H:i" }} &nbsp;|&nbsp; Total Records: {{ total }}
+    {% if filters.department %} &nbsp;|&nbsp; Department: {{ filters.department }}{% endif %}
+    {% if filters.year %} &nbsp;|&nbsp; Year: {{ filters.year }}{% endif %}
+    {% if filters.programme %} &nbsp;|&nbsp; Programme: {{ filters.programme }}{% endif %}
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Department</th>
+        <th>Programme</th>
+        <th>Batch</th>
+        <th>Organisation</th>
+        <th>Exam</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in alumni_list %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ a.full_name }}</td>
+        <td>{{ a.user.email }}</td>
+        <td>{{ a.department|default:"—" }}</td>
+        <td>{{ a.get_programme_level_display|default:"—" }}</td>
+        <td>{{ a.postgraduation_year|default:"—" }}</td>
+        <td>{{ a.organization_name|default:"—" }}</td>
+        <td>{{ a.exam_qualified|default:"—" }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="8" style="text-align:center;padding:20px;">No records found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.print(); }, 300);
+    });
+  </script>
+</body>
+
+</html>

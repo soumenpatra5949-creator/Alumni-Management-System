@@ -1,7 +1,681 @@
 {% extends "base.html" %}
 
-{% block title %}Reports{% endblock %}
+{% block title %}Reports Dashboard — NBU Alumni{% endblock %}
+
+{% block extra_css %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script
+  src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  .kpi-card {
+    border: 1px solid #e7ebf3;
+    border-radius: 1rem;
+    background: #fff;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(26, 43, 109, 0.10);
+  }
+
+  .kpi-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: #eef4ff;
+    color: #1a2b6d;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    flex-shrink: 0;
+  }
+
+  .kpi-icon.green {
+    background: #e9f7ef;
+    color: #198754;
+  }
+
+  .kpi-icon.amber {
+    background: #fff4e5;
+    color: #fd7e14;
+  }
+
+  .kpi-icon.purple {
+    background: #f0f0ff;
+    color: #6610f2;
+  }
+
+  .kpi-icon.red {
+    background: #fdecec;
+    color: #dc3545;
+  }
+
+  .chart-card,
+  .table-card {
+    border: 1px solid #e7ebf3;
+    border-radius: 1rem;
+    background: #fff;
+    padding: 1.25rem;
+    height: 100%;
+  }
+
+  .chart-card h6,
+  .table-card h6 {
+    font-weight: 700;
+    color: #1a2b6d;
+    margin-bottom: 0.85rem;
+  }
+
+  .chart-wrap {
+    position: relative;
+    height: 300px;
+  }
+
+  .chart-wrap.tall {
+    height: 340px;
+  }
+
+  .filter-bar {
+    border: 1px solid #e7ebf3;
+    border-radius: 1rem;
+    background: #fff;
+    padding: 1.25rem;
+  }
+
+  .filter-bar .form-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #5c677d;
+    margin-bottom: 0.25rem;
+  }
+
+  .filter-bar .form-control,
+  .filter-bar .form-select {
+    border-radius: 0.55rem;
+    border-color: #d7dce8;
+    font-size: 0.88rem;
+    padding: 0.45rem 0.7rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    color: #8a94a6;
+    padding: 3rem 1rem;
+  }
+
+  .empty-state i {
+    font-size: 2.2rem;
+    opacity: 0.5;
+  }
+</style>
+{% endblock %}
 
 {% block content %}
-  <h1>Reports Dashboard</h1>
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+  <div>
+    <div class="section-eyebrow">Admin Analytics</div>
+    <h1 class="fw-bold mb-0">Reports Dashboard</h1>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{% url 'export_pdf' %}{% if filters.urlencode %}?{{ filters.urlencode }}{% endif %}"
+      class="btn btn-outline-danger btn-sm rounded-3" target="_blank">
+      <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+    </a>
+    <a href="{% url 'export_csv' %}{% if filters.urlencode %}?{{ filters.urlencode }}{% endif %}"
+      class="btn btn-outline-success btn-sm rounded-3">
+      <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
+    </a>
+    <button onclick="window.print()" class="btn btn-outline-secondary btn-sm rounded-3">
+      <i class="bi bi-printer me-1"></i> Print Report
+    </button>
+    <a href="/admin/profiles/alumniprofile/" class="btn btn-outline-primary btn-sm rounded-3">
+      <i class="bi bi-gear me-1"></i> Manage Profiles
+    </a>
+  </div>
+</div>
+
+<!-- KPI Row 1 -->
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon"><i class="bi bi-people-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ total_alumni }}</h3><small class="text-muted">Total Alumni</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon"><i class="bi bi-book-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ total_departments }}</h3><small class="text-muted">Departments</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon"><i class="bi bi-building-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ total_organisations }}</h3><small class="text-muted">Organisations</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon"><i class="bi bi-patch-check-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ total_qualifications }}</h3><small class="text-muted">Qualifications</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI Row 2 -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon green"><i class="bi bi-shield-check"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ verified_alumni }}</h3><small class="text-muted">Verified Alumni</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon amber"><i class="bi bi-hourglass-split"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ pending_verification }}</h3><small class="text-muted">Pending Verification</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon purple"><i class="bi bi-briefcase-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ employed_alumni }}</h3><small class="text-muted">Employed Alumni</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kpi-card p-3 d-flex align-items-center gap-3 h-100">
+      <div class="kpi-icon red"><i class="bi bi-mortarboard-fill"></i></div>
+      <div>
+        <h3 class="fw-bold mb-0">{{ higher_studies }}</h3><small class="text-muted">Higher Studies</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filters -->
+<form method="get" class="filter-bar shadow-sm mb-4">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="fw-bold mb-0 text-dark"><i class="bi bi-funnel-fill text-primary me-1"></i> Report Filters</h6>
+    <a href="{% url 'report_dashboard' %}" class="small text-decoration-none text-muted">
+      <i class="bi bi-arrow-counterclockwise me-1"></i> Reset all
+    </a>
+  </div>
+  <div class="row g-3">
+    <div class="col-6 col-md-4 col-lg-3">
+      <label class="form-label">Department</label>
+      <select name="department" class="form-select">
+        <option value="">All departments</option>
+        {% for d in departments %}
+        <option value="{{ d }}" {% if filters.department == d %}selected{% endif %}>{{ d }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label">Passing Year</label>
+      <select name="year" class="form-select">
+        <option value="">All years</option>
+        {% for y in years %}
+        <option value="{{ y }}" {% if filters.year == y|stringformat:"s" %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label">Programme</label>
+      <select name="programme" class="form-select">
+        <option value="">All programmes</option>
+        {% for val, label in programme_choices %}
+        <option value="{{ val }}" {% if filters.programme == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label">Employment Status</label>
+      <select name="employment_status" class="form-select">
+        <option value="">Any status</option>
+        {% for val, label in employment_status_choices %}
+        <option value="{{ val }}" {% if filters.employment_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-3">
+      <label class="form-label">Organisation Type</label>
+      <select name="organisation_type" class="form-select">
+        <option value="">Any type</option>
+        {% for val, label in org_type_choices %}
+        <option value="{{ val }}" {% if filters.organisation_type == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-6 col-md-4 col-lg-2">
+      <label class="form-label">Verification</label>
+      <select name="verification_status" class="form-select">
+        <option value="">All</option>
+        {% for val, label in verification_choices %}
+        <option value="{{ val }}" {% if filters.verification_status == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-12 d-flex gap-2 pt-1">
+      <button type="submit" class="btn btn-primary btn-sm rounded-3 px-4">
+        <i class="bi bi-check2-circle me-1"></i> Apply Filters
+      </button>
+      <a href="{% url 'report_dashboard' %}" class="btn btn-outline-secondary btn-sm rounded-3 px-4">Reset</a>
+    </div>
+  </div>
+</form>
+
+<!-- Charts Row 1: Department (horizontal) + Year -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="chart-card">
+      <h6><i class="bi bi-bar-chart-fill text-primary me-1"></i> Alumni by Department</h6>
+      {% if by_department %}
+      <div class="chart-wrap tall"><canvas id="departmentChart"></canvas></div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-bar-chart d-block mb-2"></i>
+        <div>No department data available.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="chart-card">
+      <h6><i class="bi bi-graph-up-arrow text-primary me-1"></i> Alumni by Postgraduation Year</h6>
+      {% if by_year %}
+      <div class="chart-wrap tall"><canvas id="yearChart"></canvas></div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-graph-up d-block mb-2"></i>
+        <div>No year data available.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 2: Employment Status + Organisation Types -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <h6><i class="bi bi-person-workspace text-primary me-1"></i> Employment Status Distribution</h6>
+      {% if emp_status_counts_json != '[]' %}
+      <div class="chart-wrap"><canvas id="employmentStatusChart"></canvas></div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-person-workspace d-block mb-2"></i>
+        <div>No employment status data yet.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="chart-card">
+      <h6><i class="bi bi-diagram-3 text-primary me-1"></i> Organisation Types</h6>
+      {% if org_type_counts_json != '[]' %}
+      <div class="chart-wrap"><canvas id="orgTypeChart"></canvas></div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-diagram-3 d-block mb-2"></i>
+        <div>No organisation type data yet.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 3: Qualification Types + Batch Trend -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="chart-card">
+      <h6><i class="bi bi-mortarboard text-primary me-1"></i> Qualification Types</h6>
+      {% if by_qualification %}
+      <div class="chart-wrap"><canvas id="qualificationChart"></canvas></div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-mortarboard d-block mb-2"></i>
+        <div>No qualification data yet.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="chart-card">
+      <h6><i class="bi bi-clock-history text-primary me-1"></i> Batch Trend Summary</h6>
+      {% if by_year %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Year</th>
+              <th class="text-end">Alumni</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in by_year %}
+            <tr>
+              <td class="fw-semibold">{{ row.postgraduation_year }}</td>
+              <td class="text-end fw-bold">{{ row.count }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-clock-history d-block mb-2"></i>
+        <div>No year data yet.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Top Organisations -->
+<div class="row g-3 mb-4">
+  <div class="col-12">
+    <div class="chart-card">
+      <h6><i class="bi bi-building text-primary me-1"></i> Top Organisations (Current Employment)</h6>
+      {% if by_organisation %}
+      <div class="chart-wrap tall"><canvas id="organisationChart"></canvas></div>
+      {% else %}
+      <div class="empty-state"><i class="bi bi-building d-block mb-2"></i>
+        <div>No current employment organisation data yet.</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Tables Row -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="table-card">
+      <h6><i class="bi bi-table text-primary me-1"></i> Department Breakdown</h6>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Department</th>
+              <th class="text-end">Alumni</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in by_department %}
+            <tr>
+              <td class="text-muted">{{ forloop.counter }}</td>
+              <td>{{ row.department|default:"—" }}</td>
+              <td class="text-end fw-bold">{{ row.count }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+              <td colspan="3" class="text-center text-muted py-4">No department data yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="table-card">
+      <h6><i class="bi bi-currency-rupee text-primary me-1"></i> Average Salary by Department
+        <span class="badge bg-light text-dark border ms-2 fw-normal">Aggregate only</span>
+      </h6>
+      {% if salaried_count == 0 %}
+      <div class="empty-state"><i class="bi bi-cash-stack d-block mb-2"></i>
+        <div>No salary data reported yet.</div>
+      </div>
+      {% else %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>#</th>
+              <th>Department</th>
+              <th class="text-end">Reported</th>
+              <th class="text-end">Avg Salary (₹)</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in avg_salary_by_dept %}
+            <tr>
+              <td class="text-muted">{{ forloop.counter }}</td>
+              <td>{{ row.profile__department|default:"—" }}</td>
+              <td class="text-end">{{ row.count }}</td>
+              <td class="text-end fw-bold text-success">₹ {{ row.avg_salary|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  Chart.register(ChartDataLabels);
+  Chart.defaults.font.family = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+  Chart.defaults.color = "#4a5568";
+
+  const PALETTE = [
+    "#1a2b6d", "#2c4598", "#4f6bd8", "#6c8cff",
+    "#0dcaf0", "#198754", "#fd7e14", "#6f42c1",
+    "#dc3545", "#20c997", "#ffc107", "#6c757d"
+  ];
+
+  function safeJSON(str, fallback) {
+    try { return JSON.parse(str); } catch (e) { return fallback; }
+  }
+
+  // 1. Department (Horizontal Bar)
+  (function () {
+    const labels = safeJSON('{{ dept_labels_json|escapejs }}', []);
+    const data = safeJSON('{{ dept_counts_json|escapejs }}', []);
+    const ctx = document.getElementById("departmentChart");
+    if (!ctx || !labels.length) return;
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Alumni", data: data,
+          backgroundColor: "rgba(26, 43, 109, 0.78)",
+          borderColor: "#1a2b6d", borderWidth: 1, borderRadius: 6,
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: "#1a2b6d", padding: 10, cornerRadius: 6 },
+          datalabels: {
+            anchor: "end", align: "right", color: "#1a2b6d",
+            font: { weight: "700", size: 12 },
+            formatter: function (v) { return v; }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#eef1f8" } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  })();
+
+  // 2. Year Line
+  (function () {
+    const labels = safeJSON('{{ year_labels_json|escapejs }}', []);
+    const data = safeJSON('{{ year_counts_json|escapejs }}', []);
+    const ctx = document.getElementById("yearChart");
+    if (!ctx || !labels.length) return;
+    new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Alumni", data: data,
+          borderColor: "#2c4598", backgroundColor: "rgba(44, 69, 152, 0.12)",
+          fill: true, tension: 0.35,
+          pointBackgroundColor: "#1a2b6d", pointRadius: 4, pointHoverRadius: 6,
+          borderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: "#1a2b6d", padding: 10, cornerRadius: 6 },
+          datalabels: {
+            align: "top", anchor: "end", color: "#1a2b6d",
+            font: { weight: "700", size: 11 },
+            formatter: function (v) { return v > 0 ? v : ""; }
+          }
+        },
+        scales: {
+          x: { grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#eef1f8" } }
+        }
+      }
+    });
+  })();
+
+  // 3. Employment Status Doughnut
+  (function () {
+    const labels = safeJSON('{{ emp_status_labels_json|escapejs }}', []);
+    const data = safeJSON('{{ emp_status_counts_json|escapejs }}', []);
+    const ctx = document.getElementById("employmentStatusChart");
+    if (!ctx || !labels.length) return;
+    new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: labels,
+        datasets: [{ data: data, backgroundColor: PALETTE, borderColor: "#fff", borderWidth: 2 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: "58%",
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14, font: { size: 12 } } },
+          tooltip: { backgroundColor: "#1a2b6d", padding: 10, cornerRadius: 6 },
+          datalabels: {
+            color: "#fff", font: { weight: "700", size: 12 },
+            formatter: function (v) { return v > 0 ? v : ""; }
+          }
+        }
+      }
+    });
+  })();
+
+  // 4. Organisation Types Pie
+  (function () {
+    const labels = safeJSON('{{ org_type_labels_json|escapejs }}', []);
+    const data = safeJSON('{{ org_type_counts_json|escapejs }}', []);
+    const ctx = document.getElementById("orgTypeChart");
+    if (!ctx || !labels.length) return;
+    new Chart(ctx, {
+      type: "pie",
+      data: {
+        labels: labels,
+        datasets: [{ data: data, backgroundColor: PALETTE, borderColor: "#fff", borderWidth: 2 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14, font: { size: 12 } } },
+          tooltip: { backgroundColor: "#1a2b6d", padding: 10, cornerRadius: 6 },
+          datalabels: {
+            color: "#fff", font: { weight: "700", size: 12 },
+            formatter: function (v) { return v > 0 ? v : ""; }
+          }
+        }
+      }
+    });
+  })();
+
+  // 5. Qualification Doughnut
+  (function () {
+    const labels = safeJSON('{{ qual_labels_json|escapejs }}', []);
+    const data = safeJSON('{{ qual_counts_json|escapejs }}', []);
+    const ctx = document.getElementById("qualificationChart");
+    if (!ctx || !labels.length) return;
+    new Chart(ctx, {
+      type: "doughnut",
+      data: {
+        labels: labels,
+        datasets: [{ data: data, backgroundColor: PALETTE, borderColor: "#fff", borderWidth: 2 }]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: "58%",
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 12, padding: 14, font: { size: 12 } } },
+          tooltip: { backgroundColor: "#1a2b6d", padding: 10, cornerRadius: 6 },
+          datalabels: {
+            color: "#fff", font: { weight: "700", size: 12 },
+            formatter: function (v) { return v > 0 ? v : ""; }
+          }
+        }
+      }
+    });
+  })();
+
+  // 6. Top Organisations Horizontal Bar
+  (function () {
+    const labels = safeJSON('{{ org_labels_json|escapejs }}', []);
+    const data = safeJSON('{{ org_counts_json|escapejs }}', []);
+    const ctx = document.getElementById("organisationChart");
+    if (!ctx || !labels.length) return;
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: labels,
+        datasets: [{
+          label: "Alumni", data: data,
+          backgroundColor: "rgba(25, 135, 84, 0.75)",
+          borderColor: "#198754", borderWidth: 1, borderRadius: 6,
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: { backgroundColor: "#1a2b6d", padding: 10, cornerRadius: 6 },
+          datalabels: {
+            anchor: "end", align: "right", color: "#198754",
+            font: { weight: "700", size: 12 },
+            formatter: function (v) { return v; }
+          }
+        },
+        scales: {
+          x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: "#eef1f8" } },
+          y: { grid: { display: false } }
+        }
+      }
+    });
+  })();
+</script>
 {% endblock %}

@@ -16,8 +16,8 @@ def _sync_profile_from_social(user, sociallogin):
         user=user,
         defaults={
             'full_name': full_name,
-            'department': 'Not specified',
-            'graduation_year': 0,
+            'department': 'Other',
+            'postgraduation_year': None,
         },
     )
     if not created and not profile.full_name:

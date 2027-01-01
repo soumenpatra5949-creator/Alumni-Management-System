@@ -3,6 +3,28 @@
 {% block title %}Alumni Directory{% endblock %}
 
 {% block content %}
+<style>
+  .alumni-card-hover {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .alumni-card-hover:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(26, 43, 109, 0.12) !important;
+  }
+
+  .alumni-name-link {
+    color: #1a2b6d;
+    text-decoration: none;
+    font-weight: 700;
+  }
+
+  .alumni-name-link:hover {
+    text-decoration: underline;
+    color: #2c4598;
+  }
+</style>
+
 <div class="mb-4">
   <h1 class="fw-bold">Alumni Directory</h1>
   <p class="text-muted mb-0">University of North Bengal</p>
@@ -11,35 +33,69 @@
 <form method="get" class="card shadow-sm border-0 mb-4">
   <div class="card-body">
     <div class="row g-3">
+      <!-- Name / Email -->
       <div class="col-md-6">
         <label class="form-label" for="directory-name">Name or email</label>
         <input id="directory-name" class="form-control" type="text" name="name" value="{{ filters.name|default:'' }}"
           placeholder="Search alumni">
       </div>
+
+      <!-- Department -->
       <div class="col-md-3">
         <label class="form-label" for="directory-department">Department</label>
         <select id="directory-department" class="form-select" name="department">
           <option value="">All departments</option>
           {% for department in departments %}
-          <option value="{{ department }}" {% if filters.department == department %}selected{% endif %}>{{ department }}
+          <option value="{{ department }}" {% if filters.department == department %}selected{% endif %}>
+            {{ department }}
           </option>
           {% endfor %}
         </select>
       </div>
+
+      <!-- Postgraduation Year -->
       <div class="col-md-3">
         <label class="form-label" for="directory-year">Postgraduation year</label>
         <select id="directory-year" class="form-select" name="year">
           <option value="">All years</option>
           {% for year in years %}
-          <option value="{{ year }}" {% if filters.year == year|stringformat:"s" %}selected{% endif %}>{{ year }}</option>
+          <option value="{{ year }}" {% if filters.year == year|stringformat:"s" %}selected{% endif %}>
+            {{ year }}
+          </option>
           {% endfor %}
         </select>
       </div>
-      <div class="col-md-4">
+
+      <!-- Faculty / Category -->
+      <div class="col-md-3">
+        <label class="form-label" for="directory-category">Faculty / Category</label>
+        <select id="directory-category" class="form-select" name="category">
+          <option value="">All categories</option>
+          {% for cat in category_choices %}
+          <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Organisation -->
+      <div class="col-md-3">
         <label class="form-label" for="directory-organisation">Organisation</label>
         <input id="directory-organisation" class="form-control" type="text" name="organisation"
           value="{{ filters.organisation|default:'' }}">
       </div>
+
+      <!-- Exam Qualified -->
+      <div class="col-md-3">
+        <label class="form-label" for="directory-exam">Exam qualified</label>
+        <select id="directory-exam" class="form-select" name="exam">
+          <option value="">Any exam</option>
+          {% for val, label in exam_choices %}
+          <option value="{{ val }}" {% if filters.exam == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Qualification type -->
       <div class="col-md-3">
         <label class="form-label" for="directory-qualification">Qualification type</label>
         <select id="directory-qualification" class="form-select" name="qual_type">
@@ -48,87 +104,188 @@
           <option value="net" {% if filters.qual_type == "net" %}selected{% endif %}>NET</option>
           <option value="set" {% if filters.qual_type == "set" %}selected{% endif %}>SET</option>
           <option value="gate" {% if filters.qual_type == "gate" %}selected{% endif %}>GATE</option>
+          <option value="other" {% if filters.qual_type == "other" %}selected{% endif %}>Other</option>
         </select>
       </div>
-      {% if user.role == "admin" or user.is_superuser %}
-      <div class="col-md-2">
+
+      {% if user.is_staff or user.is_superuser %}
+      <div class="col-md-3">
         <label class="form-label" for="directory-salary-min">Salary min</label>
         <input id="directory-salary-min" class="form-control" type="number" name="salary_min"
           value="{{ filters.salary_min|default:'' }}">
       </div>
-      <div class="col-md-2">
+      <div class="col-md-3">
         <label class="form-label" for="directory-salary-max">Salary max</label>
         <input id="directory-salary-max" class="form-control" type="number" name="salary_max"
           value="{{ filters.salary_max|default:'' }}">
       </div>
       {% endif %}
+
       <div class="col-12 d-flex gap-2">
-        <button class="btn btn-primary" type="submit">Search</button>
+        <button class="btn btn-primary" type="submit">
+          <i class="bi bi-search me-1"></i> Search
+        </button>
         <a class="btn btn-outline-secondary" href="{% url 'directory_search' %}">Clear</a>
       </div>
     </div>
   </div>
 </form>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <p class="text-muted mb-0">Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }} alumni</p>
+<!-- Result summary + active filter chips -->
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+  <p class="text-muted mb-0">
+    Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }} alumni
+  </p>
+  {% if filters.category or filters.department or filters.name or filters.organisation or filters.exam %}
+  <div>
+    {% if filters.category %}<span class="badge bg-primary-subtle text-primary me-1">Category: {{ filters.category }}</span>{% endif %}
+    {% if filters.department %}<span class="badge bg-primary-subtle text-primary me-1">Dept: {{ filters.department }}</span>{% endif %}
+    {% if filters.year %}<span class="badge bg-primary-subtle text-primary me-1">Year: {{ filters.year }}</span>{% endif %}
+    {% if filters.organisation %}<span class="badge bg-primary-subtle text-primary me-1">Org: {{ filters.organisation }}</span>{% endif %}
+    {% if filters.exam %}<span class="badge bg-primary-subtle text-primary me-1">Exam: {{ filters.exam }}</span>{% endif %}
+  </div>
+  {% endif %}
 </div>
 
+<!-- Result Cards -->
 <div class="row g-3">
   {% for alumni in page_obj %}
   <div class="col-md-6 col-lg-4">
-    <div class="card h-100 shadow-sm border-0 rounded-4">
-      <div class="card-body">
+    <div class="card h-100 shadow-sm border-0 rounded-4 alumni-card-hover">
+      <div class="card-body d-flex flex-column">
+
+        <!-- Clickable avatar + name -->
         <div class="d-flex align-items-center mb-3">
-          {% if alumni.profile_picture %}
-          <img src="{{ alumni.profile_picture.url }}" alt="{{ alumni.full_name }}"
-            class="rounded-circle me-3 object-fit-cover" width="56" height="56">
-          {% else %}
-          <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3"
-            style="width:56px;height:56px;">{{ alumni.full_name|slice:":1"|upper }}</div>
-          {% endif %}
-          <div>
-            <h6 class="mb-0 fw-bold">{{ alumni.full_name }}</h6>
-            <small class="text-muted">{{ alumni.department }}{% if alumni.postgraduation_year %} · {{ alumni.postgraduation_year }}{% endif %}</small>
-          </div>
+          <a href="{% url 'alumni_detail' alumni.pk %}"
+            class="d-flex align-items-center text-decoration-none flex-grow-1">
+            {% if alumni.profile_picture %}
+            <img src="{{ alumni.profile_picture.url }}" alt="{{ alumni.full_name }}"
+              class="rounded-circle me-3 object-fit-cover" width="56" height="56">
+            {% else %}
+            <div
+              class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-3 fw-bold"
+              style="width:56px;height:56px;">
+              {{ alumni.full_name|slice:":1"|upper }}
+            </div>
+            {% endif %}
+            <div>
+              <h6 class="mb-0 alumni-name-link">{{ alumni.full_name }}</h6>
+              <small class="text-muted">
+                {{ alumni.department }}{% if alumni.postgraduation_year %} · {{ alumni.postgraduation_year }}{% endif %}
+              </small>
+            </div>
+          </a>
         </div>
-        {% with current=alumni.employments.all|dictsortreversed:"is_current"|first %}
-        {% if current %}
-        <p class="mb-1 small"><i class="bi bi-briefcase me-1"></i>{{ current.designation }} at <strong>{{
-            current.organisation }}</strong></p>
+
+        <!-- Current employment -->
+        {% if alumni.organization_name or alumni.designation %}
+        <p class="mb-1 small">
+          <i class="bi bi-briefcase me-1 text-primary"></i>
+          {% if alumni.designation %}{{ alumni.designation }}{% endif %}
+          {% if alumni.organization_name %} at <strong>{{ alumni.organization_name }}</strong>{% endif %}
+        </p>
+        {% else %}
+        {% for emp in alumni.employments.all %}
+        {% if emp.is_current %}
+        <p class="mb-1 small">
+          <i class="bi bi-briefcase me-1 text-primary"></i>
+          {{ emp.designation }} at <strong>{{ emp.organisation }}</strong>
+        </p>
         {% endif %}
-        {% endwith %}
+        {% endfor %}
+        {% endif %}
+
+        <!-- Exam + qualification badges -->
         <div class="mb-2">
+          {% if alumni.exam_qualified and alumni.exam_qualified != "None" %}
+          <span class="badge bg-success-subtle text-success border me-1">
+            <i class="bi bi-award me-1"></i>{{ alumni.exam_qualified }}
+          </span>
+          {% endif %}
           {% for qualification in alumni.qualifications.all|slice:":3" %}
-          <span class="badge bg-light text-dark border me-1">{{ qualification.qual_type|upper }} {{ qualification.year
-            }}</span>
+          <span class="badge bg-light text-dark border me-1">
+            {{ qualification.qual_type|upper }}{% if qualification.year %} {{ qualification.year }}{% endif %}
+          </span>
           {% endfor %}
         </div>
-        {% if alumni.user_id == user.id %}
-        <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-outline-primary w-100 mt-2">Edit Profile</a>
-        {% else %}
-        <a href="{% url 'alumni_detail' alumni.pk %}" class="btn btn-sm btn-outline-primary w-100 mt-2">View Profile</a>
+
+        <!-- Related exam qualifications -->
+        {% if alumni.exam_qualifications.all %}
+        <div class="mb-2">
+          {% for eq in alumni.exam_qualifications.all|slice:":2" %}
+          <span class="badge bg-info-subtle text-info-emphasis border me-1">
+            {{ eq.exam_name }}{% if eq.year %} ({{ eq.year }}){% endif %}
+          </span>
+          {% endfor %}
+        </div>
         {% endif %}
+
+        <!-- Salary: only admins or own profile -->
+        {% if user.is_staff or user.is_superuser or alumni.user_id == user.id %}
+        {% if alumni.present_salary %}
+        <p class="mb-2 small text-muted">
+          <i class="bi bi-currency-rupee me-1"></i>{{ alumni.present_salary }}
+        </p>
+        {% endif %}
+        {% endif %}
+
+        <!-- Action button -->
+        <div class="mt-auto">
+          {% if alumni.user_id == user.id %}
+          <a href="{% url 'profile_edit' %}" class="btn btn-sm btn-outline-primary w-100">
+            <i class="bi bi-pencil-square me-1"></i> Edit Profile
+          </a>
+          {% else %}
+          <a href="{% url 'alumni_detail' alumni.pk %}" class="btn btn-sm btn-outline-primary w-100">
+            <i class="bi bi-person-lines-fill me-1"></i> View Profile
+          </a>
+          {% endif %}
+        </div>
+
       </div>
     </div>
   </div>
   {% empty %}
   <div class="col-12 text-center py-5">
+    <i class="bi bi-search text-muted" style="font-size:3rem;"></i>
     <p class="text-muted mt-2">No alumni found matching your filters.</p>
   </div>
   {% endfor %}
 </div>
 
+<!-- Pagination -->
 {% if page_obj.has_other_pages %}
 <nav class="mt-4">
-  <ul class="pagination justify-content-center">
-    {% for num in page_obj.paginator.page_range %}
-    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+  <ul class="pagination justify-content-center flex-wrap">
+    {% if page_obj.has_previous %}
+    <li class="page-item">
       <a class="page-link"
-        href="?page={{ num }}{% for key,value in filters.items %}{% if key != 'page' %}&amp;{{ key|urlencode }}={{ value|urlencode }}{% endif %}{% endfor %}">{{
-        num }}</a>
+        href="?page={{ page_obj.previous_page_number }}{% for key,value in filters.items %}{% if key != 'page' %}&amp;{{ key|urlencode }}={{ value|urlencode }}{% endif %}{% endfor %}">
+        &laquo; Prev
+      </a>
     </li>
-    {% endfor %}
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+    {% if num == page_obj.number %}
+    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+    {% elif num > page_obj.number|add:"-3" and num < page_obj.number|add:"3" %} <li class="page-item">
+      <a class="page-link"
+        href="?page={{ num }}{% for key,value in filters.items %}{% if key != 'page' %}&amp;{{ key|urlencode }}={{ value|urlencode }}{% endif %}{% endfor %}">
+        {{ num }}
+      </a>
+      </li>
+      {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link"
+          href="?page={{ page_obj.next_page_number }}{% for key,value in filters.items %}{% if key != 'page' %}&amp;{{ key|urlencode }}={{ value|urlencode }}{% endif %}{% endfor %}">
+          Next &raquo;
+        </a>
+      </li>
+      {% endif %}
   </ul>
 </nav>
 {% endif %}

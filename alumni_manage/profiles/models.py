@@ -184,6 +184,9 @@ class AlumniProfile(models.Model):
 
     def __str__(self):
         return self.full_name
+    exam_qualifications = None
+    qualifications = None
+    employments = None
 
 
 class EmploymentDetail(models.Model):

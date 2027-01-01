@@ -1,0 +1,292 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Home — University of North Bengal Alumni{% endblock %}
+
+{% block extra_css %}
+<style>
+  .hero-banner {
+    background: radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.14), transparent 45%),
+      linear-gradient(135deg, #152568 0%, #2c4598 100%);
+    border-radius: 1.25rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-banner::after {
+    content: "";
+    position: absolute;
+    right: -40px;
+    bottom: -60px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+  }
+
+  .hero-search .form-control {
+    border-radius: 0.65rem 0 0 0.65rem;
+    border: none;
+    padding: 0.8rem 1rem;
+    font-size: 0.95rem;
+  }
+
+  .hero-search .btn {
+    border-radius: 0 0.65rem 0.65rem 0;
+    padding: 0 1.4rem;
+  }
+
+  .stat-card {
+    border-radius: 1rem;
+    border: 1px solid #e7ebf3;
+    background: #fff;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(26, 43, 109, 0.08);
+  }
+
+  .stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    background: var(--nbu-soft);
+    color: var(--nbu-navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+  }
+
+  .faculty-icon {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    border-radius: 50%;
+    background: var(--nbu-soft);
+    color: var(--nbu-navy);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+  }
+
+  .faculty-subjects {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    line-height: 1.45;
+  }
+
+  .faculty-count {
+    background: var(--nbu-soft);
+    color: var(--nbu-navy);
+    font-weight: 700;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 50rem;
+  }
+
+  .alumni-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(26, 43, 109, 0.15);
+  }
+
+  .alumni-initials {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1a2b6d, #2c4598);
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(26, 43, 109, 0.15);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="p-4 p-md-5 mb-4 hero-banner shadow-sm text-white">
+  <div class="row align-items-center g-4">
+    <div class="col-lg-7 position-relative" style="z-index: 1;">
+      <span class="badge bg-light text-primary mb-3 px-3 py-2 rounded-pill fw-semibold">
+        <i class="bi bi-patch-check-fill me-1"></i> Official NBU Alumni Network
+      </span>
+      <h1 class="display-5 fw-bold mb-3" style="line-height: 1.15; letter-spacing: -0.02em;">
+        Reconnect with Your Alma Mater
+      </h1>
+      <p class="lead mb-4" style="opacity: 0.88; font-size: 1.05rem;">
+        Discover fellow graduates of the University of North Bengal, track career achievements, and stay connected with
+        your academic community.
+      </p>
+
+      <!-- Search Bar -->
+      <form action="/directory/" method="get" class="hero-search d-flex gap-0 mb-3" style="max-width: 520px;">
+        <input type="text" name="q" class="form-control" placeholder="Search by name, email, organisation...">
+        <button type="submit" class="btn btn-light text-primary fw-semibold">
+          <i class="bi bi-search me-1"></i> Search
+        </button>
+      </form>
+
+      <div class="d-flex flex-wrap gap-2">
+        <a href="/directory/" class="btn btn-light text-primary fw-semibold rounded-3 px-3">
+          <i class="bi bi-people me-1"></i> Explore Directory
+        </a>
+        {% if user.is_authenticated %}
+        {% if user.is_staff or user.is_superuser %}
+        <a href="/reports/" class="btn btn-outline-light rounded-3 px-3">
+          <i class="bi bi-bar-chart me-1"></i> View Reports
+        </a>
+        {% endif %}
+        {% else %}
+        <a href="{% url 'register' %}" class="btn btn-outline-light rounded-3 px-3">
+          <i class="bi bi-person-plus me-1"></i> Join Alumni Network
+        </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="col-lg-5 text-center d-none d-lg-block position-relative" style="z-index: 1;">
+      <i class="bi bi-mortarboard-fill" style="font-size: 9.5rem; opacity: 0.16;"></i>
+    </div>
+  </div>
+</div>
+
+<!-- Live Stats -->
+<div class="mb-2">
+  <div class="section-eyebrow">Overview</div>
+  <h5 class="fw-bold mb-3">Alumni Network at a Glance</h5>
+</div>
+<div class="row g-3 mb-5">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon"><i class="bi bi-people-fill"></i></div>
+        <div>
+          <h3 class="fw-bold mb-0">{{ total_alumni }}</h3>
+          <small class="text-muted">Registered Alumni</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon"><i class="bi bi-book-fill"></i></div>
+        <div>
+          <h3 class="fw-bold mb-0">{{ total_departments }}</h3>
+          <small class="text-muted">Departments</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon"><i class="bi bi-building-fill"></i></div>
+        <div>
+          <h3 class="fw-bold mb-0">{{ total_orgs }}</h3>
+          <small class="text-muted">Organisations</small>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon"><i class="bi bi-award-fill"></i></div>
+        <div>
+          <h3 class="fw-bold mb-0">{{ total_exams }}</h3>
+          <small class="text-muted">Exams Qualified</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Browse by Faculty -->
+<div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+  <div>
+    <div class="section-eyebrow">Explore</div>
+    <h5 class="fw-bold mb-0">Browse Alumni by Faculty</h5>
+  </div>
+  <a href="/directory/" class="small fw-semibold text-decoration-none text-primary">
+    View all alumni <i class="bi bi-arrow-right ms-1"></i>
+  </a>
+</div>
+
+<div class="row g-3 mb-5">
+  {% for cat in categories %}
+  <div class="col-md-6 col-lg-4">
+    <a href="/directory/?category={{ cat.key|urlencode }}" class="text-decoration-none">
+      <div class="card alumni-card-hover rounded-4 h-100">
+        <div class="card-body d-flex align-items-start gap-3">
+          <div class="faculty-icon">
+            <i class="bi {{ cat.icon }}"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+              <h6 class="fw-bold text-dark mb-0">{{ cat.name }}</h6>
+              <span class="faculty-count">{{ cat.count }}</span>
+            </div>
+            <small class="text-secondary faculty-subjects d-block">{{ cat.subjects }}</small>
+          </div>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Recently Joined Alumni -->
+{% if recent_alumni %}
+<div class="d-flex justify-content-between align-items-end mb-3 flex-wrap gap-2">
+  <div>
+    <div class="section-eyebrow">Community</div>
+    <h5 class="fw-bold mb-0">Recently Joined Alumni</h5>
+  </div>
+  <a href="/directory/" class="small fw-semibold text-decoration-none text-primary">
+    See all <i class="bi bi-arrow-right ms-1"></i>
+  </a>
+</div>
+
+<div class="row g-3 mb-4">
+  {% for alumni in recent_alumni %}
+  <div class="col-sm-6 col-lg-3">
+    <div class="card alumni-card-hover rounded-4 h-100 text-center">
+      <div class="card-body d-flex flex-column align-items-center">
+        {% if alumni.profile_picture %}
+        <img src="{{ alumni.profile_picture.url }}" alt="{{ alumni.full_name }}" class="alumni-avatar mb-3">
+        {% else %}
+        <span class="alumni-initials mb-3">
+          {{ alumni.full_name|slice:":1"|upper }}
+        </span>
+        {% endif %}
+        <h6 class="fw-bold mb-1">{{ alumni.full_name|default:alumni.user.username }}</h6>
+        <div class="small text-muted mb-2">{{ alumni.department|default:"Alumni" }}</div>
+        {% if alumni.organization_name %}
+        <span class="badge bg-light text-secondary border rounded-pill small">
+          <i class="bi bi-briefcase me-1"></i>{{ alumni.organization_name|truncatechars:22 }}
+        </span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}
